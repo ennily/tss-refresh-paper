@@ -1,0 +1,59 @@
+% SCIS 2027 論文用テンプレート (和文, LaTeX2e用)
+
+\documentclass{jarticle} % for platex
+%\documentclass{ujarticle} % for uplatex
+\usepackage{scis2027j}
+
+\newcommand{\sys}{{\bf Hoge}}
+\input{commands}
+
+\begin{document}
+
+\title{
+  和文の論文題目
+  \\
+  Title in English
+}
+
+\author{
+  赤間 滉星             %和文の第一著者名
+  \thanks{
+    NICT, 住所,         %和文の所属と住所
+    NICT, Address    %英文の所属と住所
+    akama@nict.go.jp
+    }\\
+  Kosei Akama          %英文の第一著者名
+  % \and
+  % 第二 著者             %和文の第二著者名
+  % \thanks{ %もし第一著者と同じならば，\samethanks{1}とする．
+  %   所属, 住所,         %和文の所属と住所
+  %   Affiliation, Address   %英文の所属と住所
+  %   }\\
+  % Second Author         %英文で第二著者名
+}
+\abstract*{ %もし英文であらましを書く場合は，\abstractとする．
+  あらまし        %和文のあらまし
+}
+\keywords*{ %もし英文でキーワードを書く場合は，\keywordsとする．
+  キーワード      %和文のキーワード
+}
+
+\maketitle
+
+\input{text/1_intro}
+\input{text/2_background}
+\input{text/3_system}
+\input{text/4_design}
+\input{text/5_protocol}
+\input{text/6_security}
+\input{text/7_discussion}
+\input{text/8_conclusion}
+
+
+
+\bibliography{citations}
+\bibliographystyle{plain}
+
+\end{document}
+
+% end of file

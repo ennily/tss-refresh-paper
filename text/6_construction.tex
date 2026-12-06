@@ -1,0 +1,73 @@
+\section{\sys の構成}
+\label{sec:construction}
+
+%プロトコルの内容を Sec.2で定義した機能を使って記述する。
+
+%Theorem: 提案したプロトコルは、Definition.Xの定義に従うと安全である。。
+%Proof.は次のセクション (proof sketch)で直感的な説明で、なぜ提案したプロトコルがDefinition.X-Yを満たすかどうかを論じる。
+
+本節では，\ref{sec:definition}節で定義した Refresh プロトコル $\Pi_{\mathsf{Refresh}}$ を，\ref{sec:background}節の $\Pi_{\mathsf{MPC}}$ を用いて構成する．
+$\mathsf{Share}$，$\mathsf{Rec}$，$\mathsf{Trace}$，$\mathsf{Verify}$プロトコルに関しては，\ref{sec:tss}節で述べた BPR24~\cite{BPR24} の方式をそのまま用いる．
+
+\ref{sec:refresh}節で述べたとおり，TSSにおいては，評価点$x_i$を$P_i$本人以外に明かさずにシェアを更新する必要がある．
+我々が提案する方式では，シェアの更新に必要なすべての計算を秘密計算の中で行うことで，この問題にアプローチする．
+まず，あらかじめ決めた $t$ 人の参加者が自分の古いシェア（評価点と値）を，各参加者が自分で新しく選んだ評価点を，それぞれ秘密分散した状態で全員に渡す．
+参加者全員は，それらからラグランジュ補間によって秘密 $s$ を求め，新しい多項式を選び，各参加者の新しいシェアを計算する．
+これらはすべて秘密分散したまま行い，最後に各参加者は自分の新しいシェアだけを受け取る．
+$\Pi_{\mathsf{MPC}}.\textsf{Open}$ と $\Pi_{\mathsf{MPC}}.\textsf{OpenTo}$ 以外のサブプロトコルは値を明かさないため（表~\ref{tab:mpc}），
+高々 $d$ 人の準正直な参加者の結託に対して，古い評価点とシェア，新しい評価点は持ち主以外に知られず，ラグランジュ補間に用いる係数と $s$ は誰にも知られない．
+また，評価点も毎回選び直すので，あるエポックで漏れた評価点は次のエポックでは使えなくなる．
+
+
+
+
+
+
+$\Pi_{\mathsf{Refresh}}$を実行する直前のエポックにおいて，各参加者 $P_i$（$i \in N$）はシェア $(x_i, y_i)$ を持つ．
+ここで，$g$ を $g(0) = s$ を満たす次数 $t-1$ の多項式と定義すると，$x_1, \dots, x_n \in \mathbb{F}$ は $0$ でない互いに異なる評価点であり，$y_i = g(x_i)$ である．
+$\Pi_{\mathsf{Refresh}}$を実行したことによって得られる新たなシェアを $(x'_i, y'_i)$ と表し，以後，各参加者がこれを得ることを目指す．
+$s$ を復元するために，始めに古いシェアを秘密分散で配る $t$ 人の集合 $T \subseteq N$（$|T| = t$）を，あらかじめ公開で定めておく．
+$\Pi_{\mathsf{MPC}}$ で用いる多項式の次数 $d$ は，$d \ge t - 1$ かつ $n \ge 2d + 1$ を満たすように選ぶ．
+前者は $t-1$ 人の結託に対して $\Pi_{\mathsf{MPC}}$ の秘匿性が成り立つための条件，後者は\ref{sec:background}節で述べた $\Pi_{\mathsf{MPC}}$ の性質が成り立つための条件である．
+
+$s = \sum\limits_{k \in T} \gamma_k y_k$ を満たすラグランジュ係数 $\gamma_k$（$k \in T$）を，以後扱いやすいように次のように定義する．
+\begin{equation}
+  \gamma_k
+  = \frac{\prod_{m \in T \setminus \{k\}} x_m}{\prod_{m \in T \setminus \{k\}} (x_m - x_k)}
+  = \frac{M}{x_k D_k}
+\end{equation}
+ここで $M = \prod_{m \in T} x_m$，$D_k = \prod_{m \in T \setminus \{k\}} (x_m - x_k)$ である．
+この変形により，分子 $\prod_{m \in T \setminus \{k\}} x_m$ が $k$ ごとに異なるため $t$ 回必要だった分子の積の計算を，$k$ によらない $M$ の1回の計算に収めることができる．
+また，各因子 $x_m / (x_m - x_k)$ ごとに逆元を計算すると $k$ ごとに $t-1$ 回必要だった逆元の計算を，$(x_k D_k)^{-1}$ の1回に収めることも可能とする．
+
+$\Pi_{\mathsf{Refresh}}$ は次の手順からなる．
+\begin{enumerate}
+\item 各 $P_j$（$j \in N$）は新しい評価点 $x'_j \xleftarrow{\$} \mathbb{F}$ を選び，$\Pi_{\mathsf{MPC}}.\textsf{Input}(x'_j)$ によって $[x'_j]$ を配る．
+      各 $P_k$（$k \in T$）は，自分の古いシェアの評価点 $x_k$ と値 $y_k$ を，$\Pi_{\mathsf{MPC}}.\textsf{Input}(x_k)$，$\Pi_{\mathsf{MPC}}.\textsf{Input}(y_k)$ によって $[x_k]$，$[y_k]$ として配る．
+
+%ここで選んだ $x'_j$ が正しい点か確認する工程も考えられるが、
+%semi-honestのため、新たに選んだ点が0または重複がある確率は、有限体から同じ値を取ってくる確率と同値であり、neglとする。
+
+\item $[M] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}(\{[x_m]\}_{m \in T})$ を計算する．
+\item 各 $k \in T$ について，各 $m \in T \setminus \{k\}$ に対して $[x_m - x_k] \gets \Pi_{\mathsf{MPC}}.\textsf{Add}([x_m], [-x_k])$ を計算し，
+      $[D_k] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}(\{[x_m - x_k]\}_{m \in T \setminus \{k\}})$ を計算する．
+\item 各 $k \in T$ について，$[x_k D_k] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}([x_k], [D_k])$ を計算する．
+\item 各 $k \in T$ について，$[(x_k D_k)^{-1}] \gets \Pi_{\mathsf{MPC}}.\textsf{Inv}([x_k D_k])$ を計算する．
+      $x_k$ は $0$ でなく，$T$ の評価点は互いに異なるので，$x_k D_k \ne 0$ である．
+\item 各 $k \in T$ について，$[\gamma_k] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}([M], [(x_k D_k)^{-1}])$ を計算する．
+\item 各 $k \in T$ について $[\gamma_k y_k] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}([\gamma_k], [y_k])$ を計算し，
+      $[s] \gets \Pi_{\mathsf{MPC}}.\textsf{Add}(\{[\gamma_k y_k]\}_{k \in T})$ を計算する．
+\item $\ell = 1, \dots, t-1$ について $[c_\ell] \gets \Pi_{\mathsf{MPC}}.\textsf{Rand}()$ を計算する．
+      これにより，新しい多項式 $g'(X) = s + \sum\limits_{\ell=1}^{t-1} c_\ell X^\ell$ が，秘密分散された形で定まる．
+\item 各 $j \in N$ と $\ell = 2, \dots, t-1$ について，$[x'^{\,\ell}_j] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}([x'^{\,\ell-1}_j], [x'_j])$ を計算する．
+      ただし $[x'^{\,1}_j] = [x'_j]$ とする．
+\item 各 $j \in N$ について，$\ell = 1, \dots, t-1$ に対して $[c_\ell x'^{\,\ell}_j] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}([c_\ell], [x'^{\,\ell}_j])$ を計算し，
+      $[y'_j] \gets \Pi_{\mathsf{MPC}}.\textsf{Add}([s], \{[c_\ell x'^{\,\ell}_j]\}_{\ell = 1}^{t-1})$ を計算する．
+      このとき $y'_j = g'(x'_j)$ である．
+\item 各 $j \in N$ について $y'_j \gets \Pi_{\mathsf{MPC}}.\textsf{OpenTo}(P_j, [y'_j])$ を実行し，$P_j$ だけが $y'_j$ を得る．
+      $P_j$ の新しいシェアは $(x'_j, y'_j)$ である．
+\item 各 $P_j$（$j \in N$）は $u'_j = F(x'_j)$ を計算し，追跡者と検証者に送る．
+      新しい追跡鍵と検証鍵は $\mathsf{tk}' = \mathsf{vk}' = (u'_1, \dots, u'_n)$ である．
+\item 全員が手順を終えたことを確認したのち(ネットワーク仮定を明確にしてからどうやって確認するか書き直す)，各 $P_i$（$i \in N$）は古いシェア $(x_i, y_i)$ と，新しいシェア以外に手順中に得たすべての値を消去する．
+\end{enumerate}
+

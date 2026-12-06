@@ -3,6 +3,10 @@
 \documentclass{jarticle} % for platex
 %\documentclass{ujarticle} % for uplatex
 \usepackage{scis2027j}
+\usepackage{amsmath,amssymb}
+\usepackage{mdframed}
+% 2段組で数式が段からはみ出さないよう、改行位置の調整に余裕をもたせる
+\setlength{\emergencystretch}{3em}
 
 \newcommand{\sys}{{\bf Hoge}}
 \input{commands}
@@ -16,13 +20,13 @@
 }
 
 \author{
-  赤間 滉星             %和文の第一著者名
+  鈴木 愛美理             %和文の第一著者名
   \thanks{
     NICT, 住所,         %和文の所属と住所
     NICT, Address    %英文の所属と住所
     akama@nict.go.jp
     }\\
-  Kosei Akama          %英文の第一著者名
+  Emily Suzuki          %英文の第一著者名
   % \and
   % 第二 著者             %和文の第二著者名
   % \thanks{ %もし第一著者と同じならば，\samethanks{1}とする．
@@ -42,12 +46,13 @@
 
 \input{text/1_intro}
 \input{text/2_background}
-\input{text/3_system}
-\input{text/4_design}
-\input{text/5_protocol}
-\input{text/6_security}
-\input{text/7_discussion}
-\input{text/8_conclusion}
+\input{text/3_tss}
+\input{text/4_refresh}
+\input{text/5_definition}
+\input{text/6_construction}
+\input{text/7_security}
+\input{text/8_discussion}
+\input{text/9_conclusion}
 
 
 

@@ -1,5 +1,5 @@
-\section{数学的準備}
-\label{sec:background}
+% \section{数学的準備}
+% \label{sec:background}
 
 % 使う暗号プリミティブを定義します
 
@@ -18,96 +18,12 @@
 % $\mathit{crs}$を正直に生成する信頼できるセットアップを仮定する~\cite{CMGR17}．
 % succinct non-interactive argument of knowledge（SNARK）~\cite{BCCT12}は，非対話で効率的に検証できる証明を可能にし，実用的な具体例には Groth16~\cite{GRO16}がある．
 
-\subsection{記法}
-$\lambda$ をセキュリティパラメータとし，$\lambda$ について無視できる関数を $\mathsf{negl}(\lambda)$ と書く．
-% $\lambda$ の多項式時間で動作する確率的アルゴリズムを確率的多項式時間（probabilistic polynomial time; PPT）アルゴリズムとよび，計算時間に制限を設けないアルゴリズムを計算量無制限であるという．
-$p$ を素数とし を位数 $p$ の有限体 $\mathbb{F}_p$とする．
-参加者を $P_1, \dots, P_n$ とし，その添字の集合を $N = \{1, \dots, n\}$ と書く．
-各参加者を指すときは $P_i$（$i \in N$）のように書く．閾値を $t$ とする．
-% 集合 $S$ から一様ランダムに元 $x$ を選ぶことを $x \xleftarrow{\$} S$ と書く．
-% アルゴリズムまたはプロトコル $\mathsf{A}$ の出力を $y$ とすることを $y \gets \mathsf{A}(x)$ と書く．
-$F$ は一方向性関数を表す．
-
-\subsection{秘密計算}
-4節で登場するRefreshアルゴリズムにおいて，各参加者$i$は、自身の評価点 $x_i$ を他の参加者に明かさずに新たな評価点 $x_i'$ を計算する必要がある．
-そこで本稿では，シャミアの秘密分散法に基づく秘密計算~\cite{BGW88,CCD88}を用いる．
-秘密計算では，値を秘密分散した状態のまま加算や乗算を行い，計算結果のみを指定した参加者のもとで復元することができる．
-
-秘密計算では，計算の途中の値をシャミアの秘密分散法により参加者全員で分けて持つ．この状態を次の記法で表す．
-値 $z \in \mathbb{F}$ について，$h(0) = z$ を満たす次数 $d$ のランダムな多項式 $h$ を選び，各 $P_i$（$i \in N$）が $h(i)$ を持つ状態を $[z]$ と書く．
-また，$h(i)$ を $[z]$ における $P_i$ のシェアとよび，$z^{(i)}$ と書く．
-%要修正↓
-ここで，各参加者のシェアを作る評価点について注意する．
-シャミアの秘密分散法では，参加者 $P_i$ に $0$ でない互いに異なる評価点を割り当て，その点での多項式の値をシェアとする．
-評価点は通常 $1, \dots, n$ のように参加者の番号から定め，全員に公開される．
-秘密にされるのは多項式の値 $h(i)$ のみであり，評価点が公開であるため，復元に用いるラグランジュ係数は誰でも計算できる．
-$[\cdot]$ もこの通常のシャミアの秘密分散法に従い，評価点として公開の $1, \dots, n$ を用いる．
-
-秘密分散された値に対する基本的な演算を行うサブプロトコルをまとめて，
-$\Pi_{\mathsf{MPC}} = (\textsf{Input},\allowbreak \textsf{Add},\allowbreak \textsf{Mul},\allowbreak \textsf{Inv},\allowbreak \textsf{Rand},\allowbreak \textsf{Open},\allowbreak \textsf{OpenTo})$ と書き，
-各サブプロトコルを次のように定義する．
-
-$[z] \gets \Pi_{\mathsf{MPC}}.\textsf{Input}(z)$ は，値 $z$ を持つ参加者が，$z$ を $[z]$ として参加者全員に配る．
-$z$ を持つ参加者を $P_i$ とすると，$P_i$ は $h(0) = z$ を満たす次数 $d$ のランダムな多項式 $h$ を選び，各 $P_j$（$j \in N$）に $h(j)$ を送る．
-
-$[a + b] \gets \Pi_{\mathsf{MPC}}.\textsf{Add}([a], [b])$ は，シャミアの秘密分散法の線形性により，各 $P_i$ が手元で $a^{(i)} + b^{(i)}$ を計算することで $[a + b]$ を出力する．
-このとき，入力 $([a],[-b])$ を与えることで，Addプロトコルは $[a - b]$ を出力し，引き算を定義できる．
-複数の値の和 $[\sum\limits_{\ell=1}^{m} a_\ell]$ に対しても $\Pi_{\mathsf{MPC}}.\textsf{Add}(\{[a_\ell]\}_{\ell=1}^{m})$ として表せる．
-
-$[ab] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}([a], [b])$ は，$[a]$ と $[b]$ を入力とし，$[ab]$ を出力する．
-各 $P_i$ が手元で $a^{(i)} b^{(i)}$ を計算すると多項式の次数が $2d$ に増えるため，参加者間で通信を行い，乱数による目隠しを用いて次数を $d$ に戻す．
-複数の値の積 $[\prod_{\ell=1}^{m} a_\ell]$ も，$\Pi_{\mathsf{MPC}}.\textsf{Mul}$ を $m-1$ 回繰り返し適用することで計算でき，これを $\Pi_{\mathsf{MPC}}.\textsf{Mul}(\{[a_\ell]\}_{\ell=1}^{m})$ と書く．
-
-$[z^{-1}] \gets \Pi_{\mathsf{MPC}}.\textsf{Inv}([z])$ は，$[z]$(ただし，$z \ne 0$ ) を入力とし，$[z^{-1}]$ を出力する．
-% \begin{enumerate}
-%   \item $[r] \gets \Pi_{\mathsf{MPC}}.\textsf{Rand}()$ とする．
-%   \item $[rz] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}([r], [z])$ を計算し，$u \gets \Pi_{\mathsf{MPC}}.\textsf{Open}([rz])$ とする．
-%   \item $u = 0$ ならば 1. に戻る．
-%   \item 各 $P_i$ は手元で $u^{-1} r^{(i)}$ を計算し，これを $(z^{-1})^{(i)}$ とする．$u^{-1} r = (rz)^{-1} r = z^{-1}$ であるから，これは $[z^{-1}]$ である．
-% \end{enumerate}
-
-$[r] \gets \Pi_{\mathsf{MPC}}.\textsf{Rand}()$ は，参加者全員で一様乱数 $r \in \mathbb{F}$ を生成し，$[r]$ を出力する．
-このとき，どの参加者も $r$ を知らない．
-% 各 $P_i$ は $\rho_i \xleftarrow{\$} \mathbb{F}$ を選び，$\Pi_{\mathsf{MPC}}.\textsf{Input}(\rho_i)$ を実行する．
-% その後，$[r] \gets \sum\limits_{i \in N} [\rho_i]$ とする．
-
-$z \gets \Pi_{\mathsf{MPC}}.\textsf{Open}([z])$ は，$[z]$ を入力とし，ラグランジュ補間を通して参加者全員が $z$ を得る．
-%各 $P_i$ は $z^{(i)}$ を参加者全員に送り，各参加者は受け取った $d + 1$ 個以上の値から補間して $z$ を得る．
-
-$z \gets \Pi_{\mathsf{MPC}}.\textsf{OpenTo}(P_j, [z])$ は，1人の参加者$P_j$と$[z]$ を入力とし，ラグランジュ補間を通して$P_j$ のみが $z$ を得る．
-%各 $P_i$ は $z^{(i)}$ を $P_j$ のみに送り，$P_j$ は受け取った $d + 1$ 個以上の値から補間して $z$ を得る．
-
-
-
-$\Pi_{\mathsf{MPC}}$ の各サブプロトコルは，$n \ge 2d + 1$ のもとで次の性質を満たす．
-
-\emph{正当性．}各サブプロトコルは，上で定めた出力を正しく与える．
-すなわち，$\textsf{Input}$，$\textsf{Add}$，$\textsf{Mul}$，$\textsf{Rand}$，$\textsf{Inv}$ は対応する値の $[\cdot]$ を出力し，
-$\textsf{Open}$ では参加者全員が，$\textsf{OpenTo}$ では指定された参加者のみが，正しい値 $z$ を得る．
-
-\emph{秘匿性．}高々 $d$ 人の準正直（semi-honest）な参加者の結託は，各サブプロトコルの実行中に，表~\ref{tab:mpc} に示す値以外の情報を得ない．
-これは，$d$ 人以下の参加者が持つシェアからは多項式 $h$ が定まらないため $z$ についての情報が得られないこと，
-および $\textsf{Mul}$ と $\textsf{Inv}$ で公開される値が一様乱数で目隠しされていることによる．
-
-各サブプロトコルが明かす値，通信量，出典を表~\ref{tab:mpc} にまとめる．
-
-\begin{table*}[t]
-  \centering
-  \caption{$\Pi_{\mathsf{MPC}}$ の各サブプロトコル}
-  \label{tab:mpc}
-  \begin{tabular}{llccl}
-    \hline
-    サブプロトコル & 明かす値 & ラウンド数 & 通信量（体の元の数） & 出典 \\
-    \hline
-    $\textsf{Input}$  & なし            & $1$ & $O(n)$   & \cite{BGW88} \\
-    $\textsf{Add}$    & なし            & $0$ & $0$      & \cite{BGW88} \\
-    $\textsf{Mul}$    & なし            & $2$ & $O(n^2)$ & \cite{DN07} \\
-    $\textsf{Rand}$   & なし            & $1$ & $O(n^2)$ & \cite{DN07} \\
-    $\textsf{Inv}$    & なし            & $4$ & $O(n^2)$ & \cite{BIB89} \\
-    $\textsf{Open}$   & $z$（全員に）   & $1$ & $O(n^2)$ & \cite{BGW88} \\
-    $\textsf{OpenTo}$ & $z$（$P_j$ に） & $1$ & $O(n)$   & \cite{BGW88} \\
-    \hline
-  \end{tabular}
-\end{table*}
-%通信量が今回の大きな貢献じゃないなら書かなくていいんじゃないか．
-%無作為に別な出典から持ってきたように見えちゃうから，この論文が
+% \subsection{記法}
+% $\lambda$ をセキュリティパラメータとし，$\lambda$ について無視できる関数を $\mathsf{negl}(\lambda)$ と書く．
+% % $\lambda$ の多項式時間で動作する確率的アルゴリズムを確率的多項式時間（probabilistic polynomial time; PPT）アルゴリズムとよび，計算時間に制限を設けないアルゴリズムを計算量無制限であるという．
+% $p$ を素数とし を位数 $p$ の有限体 $\mathbb{F}_p$とする．
+% 参加者を $P_1, \dots, P_n$ とし，その添字の集合を $N = \{1, \dots, n\}$ と書く．
+% 各参加者を指すときは $P_i$（$i \in N$）のように書く．閾値を $t$ とする．
+% % 集合 $S$ から一様ランダムに元 $x$ を選ぶことを $x \xleftarrow{\$} S$ と書く．
+% % アルゴリズムまたはプロトコル $\mathsf{A}$ の出力を $y$ とすることを $y \gets \mathsf{A}(x)$ と書く．
+% $F$ は一方向性関数を表す．

@@ -1,2 +1,42 @@
-\section{セキュリティ分析}
-Definitionを満たすことを説明する。
+\section{安全性解析}
+\label{sec:analysis}
+
+本節では，\ref{sec:construction} 節の PTSS が定義~\ref{def:correctness}〜\ref{def:ni} を満たすことの概略を示す．
+以下では $d\ge t-1$，$n\ge 2d+1$ とし，$p$ は $\lambda$ について超多項式であるとする．
+
+\paragraph{準備．}
+証明では次の2点を用いる．
+(i) $\Pi_{\mathsf{MPC}}$ の秘匿性（2.2 節）と逐次合成により，refresh 期間中に侵害された高々 $d$ 人の参加者が保持する値は，それらの参加者自身の更新前後のシェアと新しい評価点のみから模倣できる．
+(ii) 新しい多項式の係数 $c_\ell$ は $\Pi_{\mathsf{MPC}}.\mathsf{Rand}$ により，新しい評価点 $x'_j$ は各 $P_j$ により一様に選ばれるため，$\mathsf{Refresh}$ 後のシェアと鍵は，同じ秘密 $s$ に対して新たに $\mathsf{Share}$ を実行した出力と，評価点に $0$ や重複が生じる確率 $\bigl(\binom{n}{2}+n\bigr)/p$ を除いて同じ分布に従う．
+
+\begin{theorem}
+PTSS は正当性（定義~\ref{def:correctness}）をもつ．
+\end{theorem}
+\paragraph{証明の概略．}
+エポック $e$ のシェアが $g^{(e)}(0)=s$ を満たす次数 $t-1$ の多項式上にあり，評価点が $0$ でなく互いに異なることを，エポックについての帰納法で示す．
+これが成り立てば $\mathsf{Rec}$ はラグランジュ補間により $s$ を出力する．
+帰納段階では，$\Pi_{\mathsf{MPC}}$ の正当性により手順 7 の値は $s$ に等しく，手順 8〜10 より新しい多項式も同じ性質をもつ．
+失敗するのは評価点に $0$ や重複が生じる場合のみであり，その確率は高々 $(e+1)\bigl(\binom{n}{2}+n\bigr)/p$ で，$e$ が多項式で抑えられるとき無視できる．
+\hfill$\square$
+
+\begin{theorem}
+PTSS は秘匿性（定義~\ref{def:secrecy}）と追跡者に対する秘匿性（定義~\ref{def:tracer-secrecy}）をもつ．
+\end{theorem}
+\paragraph{証明の概略．}
+(i) と $B^{(e)}\subseteq C^{(e)}\cap C^{(e+1)}$ より，$\mathsf{View}_{\mathcal{A}}$ は各エポックで侵害した高々 $t-1$ 人のシェアから模倣できる．
+(ii) より各エポックのシェアは $s$ を新たな多項式と評価点で分散し直したものであり，$t-1$ 個以下のシェアは評価点によらず $s$ と独立に一様に分布する．
+したがって $\mathcal{A}$ が侵害先を適応的に選んでも，$\mathsf{View}_{\mathcal{A}}$ の分布は無視できる差を除いて $s$ によらない．
+追跡鍵は評価点のみから定まり，上の議論は評価点を固定しても成り立つので，追跡鍵を加えても結論は変わらない．
+\hfill$\square$
+
+\begin{theorem}
+$F$ が一方向性関数であるとき，PTSS は非帰責性（定義~\ref{def:ni}）をもつ．
+\end{theorem}
+\paragraph{証明の概略．}
+非帰責性を破る $\mathcal{A}$ を用いて，$y=F(x)$ から $x$ の逆像を求める $\mathcal{B}$ を構成する．
+$\mathcal{B}$ はエポック $e^*$ の $P_{i^*}$ の評価点を $x$ とみなし，鍵の第 $i^*$ 成分を $y$ として，他の値はすべて自ら選んで $\mathcal{A}$ に与える．
+$P_{i^*}$ はエポック $e^*$ とその直前の refresh 期間に侵害されず，その refresh 期間に侵害されるのは高々 $d$ 人であるから，(i) により $\mathcal{B}$ は $x$ を知らずに $\mathcal{A}$ への入力を作れる．
+$\mathcal{A}$ が受理される証拠を出力すれば，それは $F(w)=y$ を満たす $w$ を含むので，$F$ の一方向性に反する．
+\hfill$\square$
+
+% TODO: 追跡可能性（定義の確定後に書く）

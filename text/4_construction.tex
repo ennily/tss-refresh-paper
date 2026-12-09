@@ -144,10 +144,13 @@ $s = \sum\limits_{k \in T} \gamma_k y_k$ を満たすラグランジュ係数 $\
 \item $[M] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}(\{[x_m]\}_{m \in T})$ を計算する．
 \item 各 $k \in T$ について，各 $m \in T \setminus \{k\}$ に対して $[x_m - x_k] \gets \Pi_{\mathsf{MPC}}.\textsf{Add}([x_m], [-x_k])$ を計算し，
       $[D_k] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}(\{[x_m - x_k]\}_{m \in T \setminus \{k\}})$ を計算する．
-\item 各 $k \in T$ について，$[x_k D_k] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}([x_k], [D_k])$ を計算する．
-\item 各 $k \in T$ について，$[(x_k D_k)^{-1}] \gets \Pi_{\mathsf{MPC}}.\textsf{Inv}([x_k D_k])$ を計算する．
+\item 各 $k \in T$ について，次を計算する．
+      \[ [x_k D_k] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}([x_k], [D_k]) \]
+\item 各 $k \in T$ について，次を計算する．
+      \[ [(x_k D_k)^{-1}] \gets \Pi_{\mathsf{MPC}}.\textsf{Inv}([x_k D_k]) \]
       $x_k$ は $0$ でなく，$T$ の評価点は互いに異なるので，$x_k D_k \ne 0$ である．
-\item 各 $k \in T$ について，$[\gamma_k] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}([M], [(x_k D_k)^{-1}])$ を計算する．
+\item 各 $k \in T$ について，次を計算する．
+      \[ [\gamma_k] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}([M], [(x_k D_k)^{-1}]) \]
 \item 各 $k \in T$ について $[\gamma_k y_k] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}([\gamma_k], [y_k])$ を計算し，
       $[s] \gets \Pi_{\mathsf{MPC}}.\textsf{Add}(\{[\gamma_k y_k]\}_{k \in T})$ を計算する．
 \item $\ell = 1, \dots, t-1$ について $[c_\ell] \gets \Pi_{\mathsf{MPC}}.\textsf{Rand}()$ を計算する．

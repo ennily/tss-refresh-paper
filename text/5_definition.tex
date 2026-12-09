@@ -1,10 +1,10 @@
-\section{Security Model and Definitions}
+\section{Security Model and Definitions: Proactive Traceable Secret Sharing }
 \label{sec:definition}
 % 敵対者の定義を書く
 
-本節では，提案方式が前提とするモデルと，その正当性と安全性について定義する．
+本節では，TSS に Refresh を組み込んだプロアクティブ追跡可能秘密分散のモデル  Proactive Traceable Secret Sharing (\model{})を定義する。
 
-\subsection{Security Model}
+\subsection{Security Model of \model{}}
 \label{sec:model}
 % PPT敵対者Aっていうのは何が出来る？
 % たとえば、Probabilistic Polynomial-Time Adversary敵対者A、、
@@ -50,7 +50,7 @@ $\mathcal{A}$ は参加者を侵害すると，その時点で当該参加者が
 一方で，追跡者に対する秘匿性および非帰責性の定義においては，追跡者も $\mathcal{A}$ に侵害され，$\mathcal{A}$ は全エポックの追跡鍵を得て，$\mathsf{Trace}$ の出力に代えて任意の $(I,\pi)$ を検証者に提出できる．
 $\mathcal{A}$ は，侵害によって得た値を用いて任意の計算を行うことができ，復元箱や偽の証拠はこの計算の結果として構成される．
 
-\subsection{Definitions}
+\subsection{Definition of \model{}}
 \label{sec:security-def}
 % TSSのRefreshにおける要件をDefinitionの書き方で書く
 

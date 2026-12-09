@@ -6,6 +6,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage{mdframed}
 % 2段組で数式が段からはみ出さないよう、改行位置の調整に余裕をもたせる
+\usepackage[dvipdfmx]{graphicx}
 \setlength{\emergencystretch}{3em}
 
 \newcommand{\model}{{\bf PTSS}}
@@ -37,11 +38,17 @@
   %   }\\
   % Second Author         %英文で第二著者名
 }
-\abstract*{ %もし英文であらましを書く場合は，\abstractとする．
-  あらまし        %和文のあらまし
+\abstract*{ 
+追跡可能秘密分散（Traceable Secret Sharing; TSS）は，シェアを漏洩した裏切り者を後から特定し，その証拠を第三者が検証できる秘密分散である．
+しかし既存の TSS が想定するのは，侵害対象が固定された静的な敵対者のみである．
+そのため，時間とともに侵害対象を動的に移動させる mobile adversary に対しては，長期運用の中で閾値以上のシェアを時間差で収集され，秘密を復元されてしまうおそれがある．
+本稿では，TSSにシェアの定期的な更新（Refresh）を組み込んだプロアクティブ追跡可能秘密分散（Proactive Traceable Secret Sharing; PTSS）を提案する．
+Bonehら（CRYPTO 2024）によるシャミアの秘密分散法に基づくTSSでは，追跡可能性と非帰責性が各参加者の評価点の秘匿性に依存するため，評価点を公開・固定とする従来の Refresh 手法はそのまま適用できない．
+そこで本稿では秘密計算を用いて，評価点を本人以外に非公開としたまま，評価点と評価値の双方を同時に更新するRefreshプロトコル$\mathsf{TSSRefresh}$を構成する．
+さらに，提案方式が正当性に加え，秘匿性，追跡者に対する秘匿性，追跡可能性，および非帰責性のすべての安全性要件を満たすことを証明する．
 }
 \keywords*{ %もし英文でキーワードを書く場合は，\keywordsとする．
-  キーワード      %和文のキーワード
+  秘密分散，追跡可能性，mobile adversary
 }
 
 \maketitle

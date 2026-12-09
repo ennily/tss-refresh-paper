@@ -3,6 +3,12 @@
 % 敵対者の定義を書く
 
 本節では，TSS に Refresh を組み込んだプロアクティブ追跡可能秘密分散のモデル  Proactive Traceable Secret Sharing (\model{})を定義する。
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{PTSS.pdf}
+  \caption{\model{} の概要}%要確認：キャプション
+  \label{fig:ptss}
+\end{figure}
 
 
 \subsection{\model{}のセキュリティモデル}
@@ -63,10 +69,10 @@ $\mathcal{A}$ は，腐敗によって得た値を用いて任意の計算を行
 \subsection{\model{}の定義}
 \label{sec:security-def}
 
-\subsection{記法}
+\subsubsection{記法}
 $\lambda$ をセキュリティパラメータとし，$\lambda$ について無視できる関数を $\mathsf{negl}(\lambda)$ と書く．
 % $\lambda$ の多項式時間で動作する確率的アルゴリズムを確率的多項式時間（probabilistic polynomial time; PPT）アルゴリズムとよび，計算時間に制限を設けないアルゴリズムを計算量無制限であるという．
-$p$ を素数とし，位数 $p$ の有限体を $\mathbb{F}_p$ とする．
+$p$ を $1/p = \mathsf{negl}(\lambda)$ を満たす素数とし，位数 $p$ の有限体を $\mathbb{F}_p$ とする．
 参加者を $P_1, \dots, P_n$ とし，その添字の集合を $N = \{1, \dots, n\}$ と書く．
 各参加者を指すときは $P_i$（$i \in N$）のように書く．閾値を $t$ とする．
 % 集合 $S$ から一様ランダムに元 $x$ を選ぶことを $x \xleftarrow{\$} S$ と書く．
@@ -77,9 +83,10 @@ $F$ は一方向性関数を表す．
 
 \subsubsection{構文}
 \label{sec:syntax}
-本稿では，\ref{sec:tss} 節で述べた TSS の 4 つのアルゴリズムに $\mathsf{Refresh}$ を加えた方式を，プロアクティブ追跡可能秘密分散（Proactive Traceable Secret Sharing; PTSS）とよぶ．
+\newcommand{\refresh}{\mathsf{Refresh}}
+本稿では，\ref{sec:tss} 節で述べた TSS の 4 つのアルゴリズムに $\refresh$ を加えた方式を，プロアクティブ追跡可能秘密分散（Proactive Traceable Secret Sharing; PTSS）とよぶ．
 
-BPR24 にならい，$\mathsf{Share}$ は1回の実行で1人分のシェアを生成するものとし，$n$ 人分のシェアは $\mathsf{Share}$ を $n$ 回実行して得る．
+本研究では、BPR24 にならい，$\mathsf{Share}$ は1回の実行で1人分のシェアを生成するものとし，$n$ 人分のシェアは $\mathsf{Share}$ を $n$ 回実行して得る．
 このとき全員のシェアが同じ秘密の正しいシェアとなるよう，各実行には共通の値として相関文字列 $\rho\in\{0,1\}^\kappa$（$\kappa=\kappa(\lambda,n,t)$）を与える．
 \ref{sec:tss} 節の方式では，$\rho$ は $g(0)=s$ を満たす次数 $t-1$ の多項式 $g$ の定数項以外の係数であり，評価点 $x_i$ は各実行で独立に選ばれる．
 
@@ -159,7 +166,7 @@ $\mathcal{A}$ は $\mathsf{View}_{\mathcal{A}}$ を用いて，$I:=C^{(e^*)}$ �
 $R$ が $\epsilon$-有効であり，かつ $\mathsf{Trace}^R(\mathsf{tk}^{(e^*)},1^{1/\epsilon})$ が $I'=I$ と $\mathsf{Verify}(\mathsf{vk}^{(e^*)},I',\pi)=1$ をともに満たす $(I',\pi)$ を出力しない確率を $p_{\mathcal{A}}$ とする．
 任意の PPT 敵対者 $\mathcal{A}$ について $\bigl|p_{\mathcal{A}}-1/p\bigr|$ が $\lambda$ について無視できるとき，PTSS は追跡可能性をもつという（BPR24 の Def.~8 の拡張）．
 \end{definition}
-
+% 
 % \paragraph{追跡可能性．}
 % BPR24 の追跡可能性は，裏切り者が作った有効な復元箱から裏切り者を特定できることを要求する．
 % ここで復元箱が有効であるとは，ランダムに選択した秘密と相関文字列を $\mathsf{Share}$ に入力し生成した新たなシェアを，復元箱に入力として与えたとき，高い確率で正しく復元することをいう（Def.~7, 8）．
@@ -167,7 +174,7 @@ $R$ が $\epsilon$-有効であり，かつ $\mathsf{Trace}^R(\mathsf{tk}^{(e^*)
 % そのような $\mathcal{A}$ は，正直な参加者の本物のシェアにだけ応答し，追跡者が作る新しいシェアには応答しない復元箱を作れる．
 % この箱は売り物としては役に立つが有効な箱ではないため，BPR24 の定義をエポックごとに適用するだけでは追跡の対象から外れてしまう．
 % そこで，正直な参加者の現在のシェアが新しいシェアと区別できないという条件を加える．
-
+% 
 % \begin{definition}[追跡可能性]
 % \label{def:trace}
 % PTSS が次の2条件を満たすとき，追跡可能性をもつという．
@@ -185,12 +192,12 @@ $R$ が $\epsilon$-有効であり，かつ $\mathsf{Trace}^R(\mathsf{tk}^{(e^*)
 %         が $\lambda$ について無視できる．
 % \end{enumerate}
 % \end{definition}
-
+% 
 % 2つ目の条件が成り立てば，本物のシェアに対して正しく復元する箱は，新しいシェアに対しても無視できる差を除いて同じ確率で正しく復元する．
 % したがってそのような箱は有効な箱であり，1つ目の条件により追跡される．
-
+% 
 % \paragraph{補足．}
-このとき$\mathsf{Trace}$ と $\mathsf{Verify}$ は現エポックの鍵だけを用いること．
+なお、このとき$\mathsf{Trace}$ と $\mathsf{Verify}$ は現エポックの鍵だけを用いることに注意されたい．
 過去のエポックで $P_{i^*}$ を腐敗させた $\mathcal{A}$ はそのエポックの証拠（評価点）を知っているため，過去の検証鍵に対して濡れ衣を防ぐことは原理的にできないからである．
 また，定義~\ref{def:good-box} で試験に用いるシェアを一様な秘密と相関文字列から生成するのは，$\mathsf{Refresh}$ 後の相関文字列が誰にも知られないためである．
 % さらに $e^*=0$ のとき，各要件は BPR24 の対応する定義に一致する．

@@ -1,42 +1,44 @@
 \section{安全性解析}
 \label{sec:analysis}
 
-本節では，\ref{sec:construction} 節の PTSS が定義~\ref{def:correctness}〜\ref{def:ni} を満たすことの概略を示す．
-以下では $d\ge t-1$，$n\ge 2d+1$ とし，$p$ は $\lambda$ について超多項式であるとする．
+本節では，\ref{sec:construction} 節で示した定理~\ref{thm:correctness}〜\ref{thm:trace} を証明する．
+以下では $d\ge t-1$，$n\ge 2d+1$ とする．
 
 \paragraph{準備．}
 証明では次の2点を用いる．
 (i) $\Pi_{\mathsf{MPC}}$ の秘匿性（\ref{sec:mpc} 節）と逐次合成により，refresh 期間中に腐敗した高々 $d$ 人の参加者が保持する値は，それらの参加者自身の更新前後のシェアと新しい評価点のみから模倣できる．
 (ii) 新しい多項式の係数 $c_\ell$ は $\Pi_{\mathsf{MPC}}.\mathsf{Rand}$ により，新しい評価点 $x'_j$ は各 $P_j$ により一様に選ばれるため，$\mathsf{Refresh}$ 後のシェアと鍵は，同じ秘密 $s$ に対して新たに $\mathsf{Share}$ を実行した出力と，評価点に $0$ や重複が生じる確率 $\bigl(\binom{n}{2}+n\bigr)/p$ を除いて同じ分布に従う．
 
-\begin{theorem}
-PTSS は正当性（定義~\ref{def:correctness}）をもつ．
-\end{theorem}
-\paragraph{証明の概略．}
+\paragraph{定理~\ref{thm:correctness} の証明の概略．}
 エポック $e$ のシェアが $g^{(e)}(0)=s$ を満たす次数 $t-1$ の多項式上にあり，評価点が $0$ でなく互いに異なることを，エポックについての帰納法で示す．
 これが成り立てば $\mathsf{Rec}$ はラグランジュ補間により $s$ を出力する．
 帰納段階では，$\Pi_{\mathsf{MPC}}$ の正当性により手順 7 の値は $s$ に等しく，手順 8〜10 より新しい多項式も同じ性質をもつ．
 失敗するのは評価点に $0$ や重複が生じる場合のみであり，その確率は高々 $(e+1)\bigl(\binom{n}{2}+n\bigr)/p$ で，$e$ が多項式で抑えられるとき無視できる．
 \hfill$\square$
 
-\begin{theorem}
-PTSS は秘匿性（定義~\ref{def:secrecy}）と追跡者に対する秘匿性（定義~\ref{def:tracer-secrecy}）をもつ．
-\end{theorem}
-\paragraph{証明の概略．}
+\paragraph{定理~\ref{thm:secrecy} の証明の概略．}
 (i) と $B^{(e)}\subseteq C^{(e)}\cap C^{(e+1)}$ より，$\mathsf{View}_{\mathcal{A}}$ は各エポックで腐敗させた高々 $t-1$ 人のシェアから模倣できる．
 (ii) より各エポックのシェアは $s$ を新たな多項式と評価点で分散し直したものであり，$t-1$ 個以下のシェアは評価点によらず $s$ と独立に一様に分布する．
 したがって $\mathcal{A}$ が腐敗させる参加者を適応的に選んでも，$\mathsf{View}_{\mathcal{A}}$ の分布は無視できる差を除いて $s$ によらない．
 追跡鍵は評価点のみから定まり，上の議論は評価点を固定しても成り立つので，追跡鍵を加えても結論は変わらない．
 \hfill$\square$
 
-\begin{theorem}
-$F$ が一方向性関数であるとき，PTSS は非帰責性（定義~\ref{def:ni}）をもつ．
-\end{theorem}
-\paragraph{証明の概略．}
+\paragraph{定理~\ref{thm:ni} の証明の概略．}
 非帰責性を破る $\mathcal{A}$ を用いて，$y=F(x)$ から $y$ の逆像を求める $\mathcal{B}$ を構成する．
 $\mathcal{B}$ はエポック $e^*$ の $P_{i^*}$ の評価点を $x$ とみなし，鍵の第 $i^*$ 成分を $y$ として，他の値はすべて自ら選んで $\mathcal{A}$ に与える．
 $P_{i^*}$ はエポック $e^*$ とその直前の refresh 期間に腐敗せず，その refresh 期間に腐敗するのは高々 $d$ 人であるから，(i) により $\mathcal{B}$ は $x$ を知らずに $\mathcal{A}$ への入力を作れる．
 $\mathcal{A}$ が受理される証拠を出力すれば，それは $F(w)=y$ を満たす $w$ を含むので，$F$ の一方向性に反する．
 \hfill$\square$
 
-% TODO: 追跡可能性（定義の確定後に書く）
+\paragraph{定理~\ref{thm:trace} の証明の概略．}
+追跡可能性を破る $\mathcal{A}$ を用いて，BPR24 の universal traceability の実験における敵対者 $\mathcal{B}$ を構成する．
+$\mathcal{B}$ は BPR24 の挑戦者から $I$ のシェアを受け取り，これをエポック $e^*$ の $I$ のシェアとして $\mathcal{A}$ に与える．
+(ii) よりエポック $e^*$ のシェアと鍵は $\mathsf{Share}$ の出力と統計的に近いので，この置き換えによる差は無視できる．
+エポック $e^*$ より前のシェアは定理~\ref{thm:secrecy} の議論より秘密と独立であり，$\mathcal{B}$ は任意の秘密を用いて自ら模倣できる．
+refresh 期間中の値は (i) により腐敗した参加者のシェアから模倣でき，$B^{(e^*-1)}\subseteq I$ であるから必要なシェアは $\mathcal{B}$ の手元にある．
+$\mathcal{B}$ は $\mathcal{A}$ が作った $R$ をそのまま出力するので，$R$ が有効で追跡を逃れるとき $\mathcal{B}$ も追跡を逃れる．
+したがって，BPR24 のシャミアの秘密分散法に基づく方式の追跡可能性~\cite[Thm.~3.3]{BPR24} より，$\bigl|p_{\mathcal{A}}-1/p\bigr|$ は無視できる．
+
+さらに (iii) より，エポック $e^*$ の正直な参加者のシェアは $\mathcal{A}$ から見て新たに生成したシェアと区別できない．
+これは BPR24 の Lemma~1 の前提にあたり，正直な参加者の本物のシェアに対して正しく復元する復元箱も有効であり，追跡されることがわかる．
+\hfill$\square$

@@ -197,6 +197,28 @@ $\Pi_{\mathsf{Refresh}}$ は次の手順からなる．
       $P_j$ の新しいシェアは $(x'_j, y'_j)$ である．
 \item 各 $P_j$（$j \in N$）は $u'_j = F(x'_j)$ を計算し，追跡者と検証者に送る．
       新しい追跡鍵と検証鍵は $\mathsf{tk}' = \mathsf{vk}' = (u'_1, \dots, u'_n)$ である．
-\item 全員が手順を終えたことを確認したのち(ネットワーク仮定を明確にしてからどうやって確認するか書き直す)，各 $P_i$（$i \in N$）は古いシェア $(x_i, y_i)$ と，新しいシェア以外に手順中に得たすべての値を消去する．
+\item 全員が手順を終えたことを確認したのち，各 $P_i$（$i \in N$）は古いシェア $(x_i, y_i)$ と，新しいシェア以外に手順中に得たすべての値を消去する．
 \end{enumerate}
 
+以上の構成について，次の定理が成り立つ．
+証明は \ref{sec:analysis} 節で示す．
+
+\begin{theorem}
+\label{thm:correctness}
+PTSS は正当性（定義~\ref{def:correctness}）をもつ．
+\end{theorem}
+
+\begin{theorem}
+\label{thm:secrecy}
+PTSS は秘匿性（定義~\ref{def:secrecy}）と追跡者に対する秘匿性（定義~\ref{def:tracer-secrecy}）をもつ．
+\end{theorem}
+
+\begin{theorem}
+\label{thm:ni}
+$F$ が一方向性関数であるとき，PTSS は非帰責性（定義~\ref{def:ni}）をもつ．
+\end{theorem}
+
+\begin{theorem}
+\label{thm:trace}
+PTSS は追跡可能性（定義~\ref{def:trace}）をもつ．
+\end{theorem}

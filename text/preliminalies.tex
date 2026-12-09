@@ -1,0 +1,29 @@
+% \section{数学的準備}
+% \label{sec:background}
+
+% 使う暗号プリミティブを定義します
+
+% たとえば、、、
+
+% \subsubsection{ゼロ知識証明}
+% ゼロ知識証明により，証明者は，言明が真であること以外の情報を一切明かすことなく，その言明が真であることを検証者に納得させることができる．
+% 公開の言明$\mathit{stmt}$とウィットネス$w$の間の妥当性の条件を定める関係$R(\mathit{stmt}, w)$に対して，非対話ゼロ知識（NIZK）証明システム$\Pi_{\mathsf{ZKP}} = (\textsf{Setup}, \textsf{Prove}, \textsf{Verify})$を次のように定義する．
+% $\mathit{crs} \gets \Pi_{\mathsf{ZKP}}.\textsf{Setup}(1^\lambda, R)$は，セキュリティパラメータ$\lambda$を入力として，関係$R$に対する共通参照文字列$\mathit{crs}$を生成する．
+% $\pi \gets \Pi_{\mathsf{ZKP}}.\textsf{Prove}(\mathit{crs}, \mathit{stmt}, w)$は，証明者が$R(\mathit{stmt}, w) = 1$となるウィットネス$w$を知っていることの証明$\pi$を生成する．
+% $\Pi_{\mathsf{ZKP}}.\textsf{Verify}(\mathit{crs}, \mathit{stmt}, \pi)$は，証明$\pi$が$\mathit{stmt}$に対して有効であれば$1$を，そうでなければ$0$を出力する．
+% この証明システムは次の性質を満たす．
+% \emph{完全性．}$R(\mathit{stmt}, w) = 1$ならば，すべての$\pi \gets \Pi_{\mathsf{ZKP}}.\textsf{Prove}(\mathit{crs}, \mathit{stmt}, w)$に対して，$\Pi_{\mathsf{ZKP}}.\textsf{Verify}(\mathit{crs}, \mathit{stmt}, \pi)$は$1$を出力する．
+% \emph{知識健全性．}PPT 敵対者は，確率$\mathrm{negl}(\lambda)$を除いて，$R(\mathit{stmt}, w) = 1$となるウィットネス$w$を知らずに，$\Pi_{\mathsf{ZKP}}.\textsf{Verify}(\mathit{crs}, \mathit{stmt}, \pi) = 1$となる$\mathit{stmt}$と$\pi$を出力できない．
+% \emph{ゼロ知識性．}PPT 敵対者は，$\mathit{crs}$と$\pi$から，$R(\mathit{stmt}, w) = 1$であること以外に，ウィットネス$w$についての情報を得られない．
+% $\mathit{crs}$を正直に生成する信頼できるセットアップを仮定する~\cite{CMGR17}．
+% succinct non-interactive argument of knowledge（SNARK）~\cite{BCCT12}は，非対話で効率的に検証できる証明を可能にし，実用的な具体例には Groth16~\cite{GRO16}がある．
+
+% \subsection{記法}
+% $\lambda$ をセキュリティパラメータとし，$\lambda$ について無視できる関数を $\mathsf{negl}(\lambda)$ と書く．
+% % $\lambda$ の多項式時間で動作する確率的アルゴリズムを確率的多項式時間（probabilistic polynomial time; PPT）アルゴリズムとよび，計算時間に制限を設けないアルゴリズムを計算量無制限であるという．
+% $p$ を素数とし を位数 $p$ の有限体 $\mathbb{F}_p$とする．
+% 参加者を $P_1, \dots, P_n$ とし，その添字の集合を $N = \{1, \dots, n\}$ と書く．
+% 各参加者を指すときは $P_i$（$i \in N$）のように書く．閾値を $t$ とする．
+% % 集合 $S$ から一様ランダムに元 $x$ を選ぶことを $x \xleftarrow{\$} S$ と書く．
+% % アルゴリズムまたはプロトコル $\mathsf{A}$ の出力を $y$ とすることを $y \gets \mathsf{A}(x)$ と書く．
+% $F$ は一方向性関数を表す．

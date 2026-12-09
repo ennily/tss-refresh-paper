@@ -3,6 +3,8 @@
 % 敵対者の定義を書く
 
 本節では，TSS に Refresh を組み込んだプロアクティブ追跡可能秘密分散のモデル  Proactive Traceable Secret Sharing (\model{})を定義する。
+\model{} の全体像を図~\ref{fig:ptss} に示す．
+
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{PTSS.pdf}
@@ -68,18 +70,6 @@ $\mathcal{A}$ は，腐敗によって得た値を用いて任意の計算を行
 
 \subsection{\model{}の定義}
 \label{sec:security-def}
-
-\subsubsection{記法}
-$\lambda$ をセキュリティパラメータとし，$\lambda$ について無視できる関数を $\mathsf{negl}(\lambda)$ と書く．
-% $\lambda$ の多項式時間で動作する確率的アルゴリズムを確率的多項式時間（probabilistic polynomial time; PPT）アルゴリズムとよび，計算時間に制限を設けないアルゴリズムを計算量無制限であるという．
-$p$ を $1/p = \mathsf{negl}(\lambda)$ を満たす素数とし，位数 $p$ の有限体を $\mathbb{F}_p$ とする．
-参加者を $P_1, \dots, P_n$ とし，その添字の集合を $N = \{1, \dots, n\}$ と書く．
-各参加者を指すときは $P_i$（$i \in N$）のように書く．閾値を $t$ とする．
-% 集合 $S$ から一様ランダムに元 $x$ を選ぶことを $x \xleftarrow{\$} S$ と書く．
-% アルゴリズムまたはプロトコル $\mathsf{A}$ の出力を $y$ とすることを $y \gets \mathsf{A}(x)$ と書く．
-$F$ は一方向性関数を表す．
-
-
 
 \subsubsection{構文}
 \label{sec:syntax}

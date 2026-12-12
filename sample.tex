@@ -1,3 +1,4 @@
+
 % SCIS 2027 論文用テンプレート (和文, LaTeX2e用)
 
 \documentclass{jarticle} % for platex
@@ -7,10 +8,11 @@
 \usepackage{mdframed}
 % 2段組で数式が段からはみ出さないよう、改行位置の調整に余裕をもたせる
 \usepackage[dvipdfmx]{graphicx}
+\usepackage{otf}  % 図のキャプションの丸数字（\ajMaru）用
 \setlength{\emergencystretch}{3em}
 
 \newcommand{\model}{{\bf PTSS}}
-\newcommand{\sys}{{\bf TSSRefresh}}
+\newcommand{\sys}{\textsf{TSSRefresh}}
 
 \input{commands}
 
@@ -25,8 +27,8 @@
 \author{
   鈴木 愛美理             %和文の第一著者名
   \thanks{
-    慶應義塾大学, 住所,         %和文の所属と住所
-    Keio University, Address    %英文の所属と住所
+    慶應義塾大学, 〒252-0882神奈川県藤沢市遠藤5322,         %和文の所属と住所
+    Keio University, 5322 Endo, Fujisawa, Kanagawa 252-0882, Japan    %英文の所属と住所
     emily\_suzuki@keio.jp, riku-m@keio.jp, moriyama@sfc.keio.ac.jp, shigeya@wide.ad.jp
     }\\
   Emily Suzuki          %英文の第一著者名
@@ -39,8 +41,8 @@
   \and
   赤間 滉星
   \thanks{
-    国立研究開発法人情報通信研究機構, 住所,
-    National Institute of Information and Communications Technology (NICT), Address
+    国立研究開発法人情報通信研究機構, 〒184-8795東京都小金井市貫井北町4-2-1,
+    National Institute of Information and Communications Technology (NICT), 4-2-1 Nukui-Kitamachi, Koganei, Tokyo 184-8795, Japan
     akama@nict.go.jp
     }
   \samethanks{1}\\
@@ -50,13 +52,21 @@
   Shigeya Suzuki
 }
 \abstract*{ 
-追跡可能秘密分散（Traceable Secret Sharing; TSS）は，シェアを漏洩した裏切り者を後から特定し，その証拠を第三者が検証できる秘密分散である．
-しかし既存の TSS が想定するのは，侵害対象が固定された静的な敵対者のみである．
-そのため，時間とともに侵害対象を動的に移動させる mobile adversary に対しては，長期運用の中で閾値以上のシェアを時間差で収集され，秘密を復元されてしまうおそれがある．
-本稿では，TSSにシェアの定期的な更新（Refresh）を組み込んだプロアクティブ追跡可能秘密分散（Proactive Traceable Secret Sharing; PTSS）を提案する．
-Bonehら（CRYPTO 2024）によるシャミアの秘密分散法に基づくTSSでは，追跡可能性と非帰責性が各参加者の評価点の秘匿性に依存するため，評価点を公開・固定とする従来の Refresh 手法はそのまま適用できない．
-そこで本稿では秘密計算を用いて，評価点を本人以外に非公開としたまま，評価点と評価値の双方を同時に更新するRefreshプロトコル$\mathsf{TSSRefresh}$を構成する．
-さらに，提案方式が正当性に加え，秘匿性，追跡者に対する秘匿性，追跡可能性，および非帰責性のすべての安全性要件を満たすことを証明する．
+% 追跡可能秘密分散（Traceable Secret Sharing; TSS）は，シェアを漏えいした裏切り者を後から特定し，その証拠を第三者が検証できる秘密分散である．
+% しかし既存の TSS が想定するのは，侵害対象が固定された敵対者のみである．
+% そのため，時間とともに侵害対象を動的に移動させる mobile adversary に対しては，長期運用の中でしきい値以上のシェアを時間差で収集され，秘密を復元されてしまうおそれがある．
+% 本稿では，TSSにシェアの定期的な更新（Refresh）を組み込んだプロアクティブ追跡可能秘密分散（Proactive Traceable Secret Sharing; PTSS）を提案する．
+% Bonehら（CRYPTO 2024）によるシャミアの秘密分散法に基づくTSSでは，追跡可能性と非帰責性が各参加者の評価点の秘匿性に依存するため，評価点を公開・固定とする従来の Refresh 手法はそのまま適用できない．
+% そこで本稿では秘密計算を用いて，評価点を本人以外に非公開としたまま，評価点と評価値の双方を同時に更新するRefreshプロトコル$\mathsf{TSSRefresh}$を構成する．
+% さらに，提案方式が正当性に加え，秘匿性，追跡者に対する秘匿性，追跡可能性，および非帰責性のすべての安全性要件を満たすことを証明する．
+%
+追跡可能秘密分散（Traceable Secret Sharing，TSS）は，シェアを漏えいした裏切り者を後から特定し，その証拠を第三者が検証できる秘密分散である．
+% 既存のTSSは侵害対象が固定された敵対者のみを想定しているため，時間とともに侵害対象を移動させるmobile adversaryのもとでは，長期運用の中でしきい値以上のシェアが蓄積され，秘密を復元されてしまうおそれがある．
+既存のTSSは侵害対象が固定された敵対者のみを想定しており，時間とともに侵害対象を移動させるmobile adversaryのもとでは長期的な安全性を保証できない．
+本稿では，TSSにシェアの定期的な更新（Refresh）を組み込んだプロアクティブ追跡可能秘密分散（Proactive Traceable Secret Sharing，PTSS）を提案する．
+これを実現するにあたり，Bonehら（CRYPTO 2024）によるTSSではシェアの一部が追跡に用いられるため，従来のRefresh手法をそのまま適用すると追跡可能性が損なわれるという課題がある．
+本稿では秘密計算を用いて，追跡可能性を損なうことなくRefreshを実現するプロトコル\sys{}を提案する．
+さらに，提案方式が正当性，および秘匿性，追跡者秘匿性，追跡可能性，非帰責性のすべての安全性要件を満たすことを示す．
 }
 \keywords*{ %もし英文でキーワードを書く場合は，\keywordsとする．
   秘密分散，追跡可能性，mobile adversary
@@ -70,6 +80,9 @@ Bonehら（CRYPTO 2024）によるシャミアの秘密分散法に基づくTSS�
 \input{text/4_construction}
 \input{text/5_proof}
 \input{text/6_conclusion}
+
+% \section*{謝辞}
+% 本稿の執筆にあたり，文章の推敲に大規模言語モデル（Google社GeminiおよびAnthropic社Claude）を補助的に利用した．
 
 
 

@@ -4,29 +4,52 @@
 
 %preliminalies→technical challenge→ラグランジュ補完のしきを，上のMPCで計算しました．→詳細(1-13)
 
-本節では，\ref{sec:definition}節で定義した PTSS の構成要素のうち，本稿が新たに提案する更新プロトコル \sys{} を構成する．
-なお，それ以外の $\mathsf{Share}$，$\mathsf{Rec}$，$\mathsf{Trace}$，$\mathsf{Verify}$ の各アルゴリズムについては，\ref{sec:definition}節で述べた BPR24~\cite{BPR24} の方式をそのまま用いる．
-以下では，まず本プロトコルを構成するうえでの技術的課題を整理し，次に用いる秘密計算の記法とサブプロトコルを定義したのち，\sys{} の具体的な手順を示す．
+本節では，\ref{sec:definition}節で定義したPTSSの$\mathsf{Refresh}$を実現するプロトコル\sys{}を構成する．
+なお，その他の$\mathsf{Share}$，$\mathsf{Rec}$，$\mathsf{Trace}$，$\mathsf{Verify}$の各アルゴリズムについては，BPR24~\cite{BPR24}の方式をそのまま用いる．
 
 \subsection{技術的課題}
 \label{sec:challenge}
 
-\ref{sec:background}章で述べたとおり，BPR24 の方式では，追跡者は $\mathsf{Trace}$ により $R$ に埋め込まれたシェアの評価点を求め，それをそのまま証拠 $\pi$ とする．
-このように評価点が証拠そのものであることから，TSS の安全性を保ったままシェアを更新するには，Refresh が評価点について次の2点を満たす必要がある．
-しかし，従来の Refresh はいずれも満たしておらず，ここに TSS へ Refresh を組み込むうえでの技術的課題がある．
+\ref{sec:background}節で述べたとおり，通常のシャミアの秘密分散法では，評価点は参加者の識別子から定まる公開の値であり，秘密にされるのは評価値だけである．
+これに対しBPR24では，追跡において復元箱$R$に埋め込まれた裏切り者のシェアの評価点を証拠とするため，評価点はランダムに選ばれる非公開の値でなければならない．
+したがって，\sys{}は評価点について次の2つの要件を満たす必要がある．
 
-第一に，評価点そのものも更新しなければならない．
-Refresh は秘匿すべき値を新しくすることで mobile adversary に対処するが，TSS では評価値 $y_i$ に加えて評価点 $x_i$ も秘匿すべき値であり，固定されたままではあるエポックで漏洩した評価点が以降のエポックでも有効なまま残存するためである．
-しかし，代表的な Refresh である Herzberg ら~\cite{HJKY95}（以下 HJKY95）の方法では，各参加者が定数項が $0$ のランダムな多項式を他の参加者の評価点で評価して送り，受け取った側がそれを自分の値 $y_j$ に足し合わせるため，更新されるのは $y_j$ のみであり，評価点 $x_j$ は変化しない．
+第一に，評価点を本人以外に秘匿したままシェアを更新しなければならない．
+更新の過程で正直な参加者$P_i$の評価点$x_i$が$\mathcal{A}$に漏えいした場合，追跡可能性と非帰責性のいずれもが損なわれる．
+$\mathcal{A}$は，$x_i$をもつシェアにのみ応答し，追跡者が生成するシェアには応答しない復元箱を作成することで，追跡を回避できる．
+さらに，$x_i$を証拠として提示することで，$P_i$を裏切り者に仕立てることも可能となる．
 
-第二に，評価点を本人以外に明かしてはならない．
-追跡可能性と非帰責性はいずれも評価点の秘匿に依存しており，評価点が $\mathcal{A}$ に知られると，$\mathcal{A}$ は正直な参加者の評価点をもつシェアにだけ応答し，追跡者が自ら作ったシェアには応答しない復元箱を作れるため，追跡が不可能となる．
-また，$\mathcal{A}$ はその $x_i$ を証拠として $P_i$ に濡れ衣を着せることができる．
-しかし，HJKY95 では各参加者が他の参加者の評価点で多項式を評価するため，すべての参加者が互いの評価点を把握していることが前提となる．
-評価点も更新できる手法として再分配（redistribution）~\cite{DJ97} もあるが，この手法においても評価点が公開されていることが前提となる．
+第二に，評価値のみならず評価点も含めてシェアを更新しなければならない．
+プロアクティブ秘密分散では秘匿性を保つためにシェアを更新するが，TSSでは非帰責性を保つために評価点も同様に更新する必要がある．
+評価点が固定されたままでは，ある参加者を腐敗させて評価点を得た$\mathcal{A}$は，当該参加者が腐敗から回復した後も，その評価点を証拠として当該参加者を裏切り者に仕立てることができる．
 
-したがって，TSS に Refresh を組み込むには，誰にも評価点を明かさないまま，評価点そのものも含めてシェアを更新する新たな手法が必要である．
-そこで本稿では，評価点を含め，シェアの更新に必要なすべての計算を秘密計算の中で行う．
+しかし，従来のプロアクティブ秘密分散におけるシェアの更新手法は，評価点が公開されていることを前提としており，いずれの要件も満たさない．
+代表的なHerzbergら~\cite{HJKY95}の手法では，各参加者が定数項$0$のランダムな多項式を他の参加者の評価点で評価して配布し，受け取った参加者はそれを自身の評価値に加算する．
+この手法では，各参加者が他の参加者の評価点を知っている必要があるため第一の要件を満たさず，また評価値のみを更新するため第二の要件も満たさない．
+評価点を更新できる再分配~\cite{DJ97}も，評価点が公開されていることを前提とするため，第一の要件を満たさない．
+
+そこで本稿では，新しい評価点の選択を含め，シェアの更新に必要な計算をすべて秘密計算の中で行う．
+これにより，各参加者の評価点を本人以外に秘匿したまま，評価値と評価点の両方を更新できる．
+
+% \subsection{技術的課題}
+% \label{sec:challenge}
+
+% \ref{sec:background}節で述べたとおり，BPR24の方式では，追跡者は$\mathsf{Trace}$により$R$に埋め込まれたシェアの評価点を求め，それをそのまま証拠$\pi$とする．
+% このように評価点が証拠そのものであることから，TSSの安全性を保ったままシェアを更新するには，Refreshが評価点について次の2点を満たす必要がある．
+% しかし，従来のRefreshはいずれも満たしておらず，ここにTSSへRefreshを組み込むうえでの技術的課題がある．
+
+% 第一に，評価点そのものも更新しなければならない．
+% Refreshは秘匿すべき値を新しくすることでmobile adversaryに対処するが，TSSでは評価値$y_i$に加えて評価点$x_i$も秘匿すべき値であり，固定されたままではあるエポックで漏えいした評価点が以降のエポックでも有効なまま残存するためである．
+% しかし，代表的なRefreshであるHerzbergら~\cite{HJKY95}（以下HJKY95）の方法では，各参加者が定数項が$0$のランダムな多項式を他の参加者の評価点で評価して送り，受け取った側がそれを自分の値$y_j$に足し合わせるため，更新されるのは$y_j$のみであり，評価点$x_j$は変化しない．
+
+% 第二に，評価点を本人以外に明かしてはならない．
+% 追跡可能性と非帰責性はいずれも評価点の秘匿に依存しており，評価点が$\mathcal{A}$に知られると，$\mathcal{A}$は正直な参加者の評価点をもつシェアにだけ応答し，追跡者が自ら作ったシェアには応答しない復元箱を作れるため，追跡が不可能となる．
+% また，$\mathcal{A}$はその$x_i$を証拠として，正直な$P_i$を裏切り者に仕立てることができる．
+% しかし，HJKY95では各参加者が他の参加者の評価点で多項式を評価するため，すべての参加者が互いの評価点を把握していることが前提となる．
+% 評価点も更新できる手法として再分配（redistribution）~\cite{DJ97}もあるが，この手法においても評価点が公開されていることが前提となる．
+
+% したがって，TSSにRefreshを組み込むには，誰にも評価点を明かさないまま，評価点そのものも含めてシェアを更新する新たな手法が必要である．
+% そこで本稿では，評価点を含め，シェアの更新に必要なすべての計算を秘密計算の中で行う．
 
 % \label{sec:eval-secrecy}
 
@@ -39,7 +62,7 @@ Refresh は秘匿すべき値を新しくすることで mobile adversary に対
 % 評価点が他者に知られていると，裏切り者は正直な参加者の評価点をもつシェアにだけ応答する復元箱を作れる．
 % 追跡者が作るシェアの評価点が正直な参加者の評価点と一致する確率は無視できるほど小さいため，そのような箱は追跡者の問い合わせに一切応答せず，追跡が不可能となる．
 % 評価点がランダムかつ非公開であれば，$R$ は入力されたシェアが本物か追跡者の作ったものかを区別できず，このような箱は作れない．
-% また，$x_i$ が他者に知られると，その $x_i$ を証拠として $P_i$ に濡れ衣を着せられてしまい，非帰責性が成り立たなくなる．
+% また，$x_i$ が他者に知られると，その $x_i$ を証拠として $P_i$ にぬれぎぬを着せられてしまい，非帰責性が成り立たなくなる．
 
 
 % \subsection{評価点に関する前提と TSS における課題}
@@ -53,141 +76,133 @@ Refresh は秘匿すべき値を新しくすることで mobile adversary に対
 
 % しかし TSS では，これらの前提が以下の 2 つの問題を生じる．
 % 第一に，\ref{sec:eval-secrecy} 節で述べた通りTSSは各参加者が自身の評価点を明かさないことに追跡可能性と非帰責性が依存するため，評価点を公開値として扱う前述の Refresh 手法をそのまま適用することはできない．
-% 第二に，評価点が更新されないため，あるエポックで漏洩した評価点は以降のエポックでも有効なまま残存する．
-% したがって，仮に評価点を他者に明かさずに値 $y_j$ のみを更新できたとしても，過去に腐敗した参加者の評価点を悪用した復元箱の作成や不当な帰責（濡れ衣）を防ぐことはできない．
+% 第二に，評価点が更新されないため，あるエポックで漏えいした評価点は以降のエポックでも有効なまま残存する．
+% したがって，仮に評価点を他者に明かさずに値 $y_j$ のみを更新できたとしても，過去に腐敗した参加者の評価点を悪用した復元箱の作成や不当な帰責（ぬれぎぬ）を防ぐことはできない．
 % 以上より，TSS に Refresh を組み込むためには，評価点を本人以外に秘匿したまま，評価点そのものも含めてシェアを更新する手法が必要となる．
 
-\subsection{前提知識：秘密計算}
-\label{sec:mpc}
-
-本節では，前節で述べたシェアの更新を実現するために用いる，シャミアの秘密分散法に基づく秘密計算~\cite{BGW88,CCD88}について述べる．
-秘密計算では，値を秘密分散した状態のまま加算や乗算などの演算を行い，計算結果のみを指定した参加者のもとで復元することができる．
-以下では，秘密分散された値の記法と，計算に用いる基本的なサブプロトコルを定義する．
-
-秘密計算では，計算の途中の値をシャミアの秘密分散法により参加者全員で分けて持つ．この状態を次の記法で表す．
-値 $z \in \mathbb{F}$ について，$h(0) = z$ を満たす次数 $d$ のランダムな多項式 $h$ を選び，各 $P_i$（$i \in N$）が $h(i)$ を持つ状態を $[z]$ と書く．
-また，$h(i)$ を $[z]$ における $P_i$ のシェアとよび，$z^{(i)}$ と書く．
-%要修正↓
-ここで，各参加者のシェアを作る評価点について注意する．
-シャミアの秘密分散法では，参加者 $P_i$ に $0$ でない互いに異なる評価点を割り当て，その点での多項式の値をシェアとする．
-評価点は通常 $1, \dots, n$ のように参加者の番号から定め，全員に公開される．
-秘密にされるのは多項式の値 $h(i)$ のみであり，評価点が公開であるため，復元に用いるラグランジュ係数は誰でも計算できる．
-$[\cdot]$ もこの通常のシャミアの秘密分散法に従い，評価点として公開の $1, \dots, n$ を用いる．
-
-秘密分散された値に対する基本的な演算を行うサブプロトコルをまとめて，
-$\Pi_{\mathsf{MPC}} = (\textsf{Input},\allowbreak \textsf{Add},\allowbreak \textsf{Mul},\allowbreak \textsf{Inv},\allowbreak \textsf{Rand},\allowbreak \textsf{Open},\allowbreak \textsf{OpenTo})$ と書き，
-各サブプロトコルを次のように定義する．
-
-$[z] \gets \Pi_{\mathsf{MPC}}.\textsf{Input}(z)$ は，値 $z$ を持つ参加者が，$z$ を $[z]$ として参加者全員に配る．
-$z$ を持つ参加者を $P_i$ とすると，$P_i$ は $h(0) = z$ を満たす次数 $d$ のランダムな多項式 $h$ を選び，各 $P_j$（$j \in N$）に $h(j)$ を送る．
-
-$[a + b] \gets \Pi_{\mathsf{MPC}}.\textsf{Add}([a], [b])$ は，シャミアの秘密分散法の線形性により，各 $P_i$ が手元で $a^{(i)} + b^{(i)}$ を計算することで $[a + b]$ を出力する．
-このとき，入力 $([a],[-b])$ を与えることで，Addプロトコルは $[a - b]$ を出力し，引き算を定義できる．
-複数の値の和 $[\sum\limits_{\ell=1}^{m} a_\ell]$ に対しても $\Pi_{\mathsf{MPC}}.\textsf{Add}(\{[a_\ell]\}_{\ell=1}^{m})$ として表せる．
-
-$[ab] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}([a], [b])$ は，$[a]$ と $[b]$ を入力とし，$[ab]$ を出力する．
-各 $P_i$ が手元で $a^{(i)} b^{(i)}$ を計算すると多項式の次数が $2d$ に増えるため，参加者間で通信を行い，乱数による目隠しを用いて次数を $d$ に戻す．
-複数の値の積 $[\prod_{\ell=1}^{m} a_\ell]$ も，$\Pi_{\mathsf{MPC}}.\textsf{Mul}$ を $m-1$ 回繰り返し適用することで計算でき，これを $\Pi_{\mathsf{MPC}}.\textsf{Mul}(\{[a_\ell]\}_{\ell=1}^{m})$ と書く．
-
-$[z^{-1}] \gets \Pi_{\mathsf{MPC}}.\textsf{Inv}([z])$ は，$[z]$（ただし $z \ne 0$）を入力とし，$[z^{-1}]$ を出力する．
-
-$[r] \gets \Pi_{\mathsf{MPC}}.\textsf{Rand}()$ は，参加者全員で一様乱数 $r \in \mathbb{F}$ を生成し，$[r]$ を出力する．
-このとき，どの参加者も $r$ を知らない．
-
-$z \gets \Pi_{\mathsf{MPC}}.\textsf{Open}([z])$ は，$[z]$ を入力とし，ラグランジュ補間を通して参加者全員が $z$ を得る．
-
-$z \gets \Pi_{\mathsf{MPC}}.\textsf{OpenTo}(P_j, [z])$ は，1人の参加者$P_j$と$[z]$ を入力とし，ラグランジュ補間を通して$P_j$ のみが $z$ を得る．
-
-$\Pi_{\mathsf{MPC}}$ の各サブプロトコルは，$n \ge 2d + 1$ のもとで次の性質を満たす．
-
-\emph{正当性．}各サブプロトコルは，上で定めた出力を正しく与える．
-すなわち，$\textsf{Input}$，$\textsf{Add}$，$\textsf{Mul}$，$\textsf{Rand}$，$\textsf{Inv}$ は対応する値の $[\cdot]$ を出力し，
-$\textsf{Open}$ では参加者全員が，$\textsf{OpenTo}$ では指定された参加者のみが，正しい値 $z$ を得る．
-
-\emph{秘匿性．}高々 $d$ 人の準正直（semi-honest）な参加者の結託は，各サブプロトコルの実行中に，$\textsf{Open}$ と $\textsf{OpenTo}$ で復元される値以外の情報を得ない．
-これは，$d$ 人以下の参加者が持つシェアからは多項式 $h$ が定まらないため $z$ についての情報が得られないこと，
-および $\textsf{Mul}$ と $\textsf{Inv}$ で公開される値が一様乱数で目隠しされていることによる．
-
-なお，$\textsf{Input}$，$\textsf{Add}$，$\textsf{Open}$，$\textsf{OpenTo}$ は文献~\cite{BGW88}，$\textsf{Mul}$ と $\textsf{Rand}$ は文献~\cite{DN07}，$\textsf{Inv}$ は文献~\cite{BIB89} の手法による．
-
 \subsection{プロトコル}
-\label{sec:cons}
+\label{sec:protocol}
 
-本節では，\ref{sec:definition}節で定義したRefresh機能を具体化するプロトコルとして \sys{} を構成する．
-\sys{} では，まずあらかじめ決めた $t$ 人の参加者が自分の古いシェア（評価点と値）を，各参加者が自分で新しく選んだ評価点を，それぞれ \ref{sec:mpc}節の秘密計算 $\Pi_{\mathsf{MPC}}$ により秘密分散した状態で全員に渡す．
-参加者全員は，それらからラグランジュ補間によって秘密 $s$ を求め，新しい多項式を選び，各参加者の新しいシェアを計算する．
-これらはすべて秘密分散したまま行い，最後に各参加者は自分の新しいシェアだけを受け取る．
-\ref{sec:mpc}節で述べたとおり，$\Pi_{\mathsf{MPC}}.\textsf{Open}$ と $\Pi_{\mathsf{MPC}}.\textsf{OpenTo}$ 以外のサブプロトコルは値を明かさないため，高々 $d$ 人の準正直な参加者の結託に対して，古い評価点とシェア，新しい評価点は持ち主以外に知られず，ラグランジュ補間に用いる係数と $s$ は誰にも知られない．
-また，評価点も毎回選び直すので，あるエポックで漏れた評価点は次のエポックでは使えなくなる．
+\sys{}は，\ref{sec:background}節で定義した理想機能$\mathcal{F}_{\mathsf{MPC}}$を用いて，評価点と評価値をともに更新する．
 
-\sys{} を実行する直前のエポックにおいて，各参加者 $P_i$（$i \in N$）はシェア $(x_i, y_i)$ を持つ．
-ここで，$g$ を $g(0) = s$ を満たす次数 $t-1$ の多項式と定義すると，$x_1, \dots, x_n \in \mathbb{F}$ は $0$ でない互いに異なる評価点であり，$y_i = g(x_i)$ である．
-\sys{} を実行したことによって得られる新たなシェアを $(x'_i, y'_i)$ と表し，以後，各参加者がこれを得ることを目指す．
-$s$ を復元するために，始めに古いシェアを秘密分散で配る $t$ 人の集合 $T \subseteq N$（$|T| = t$）を，あらかじめ公開で定めておく．
-$\Pi_{\mathsf{MPC}}$ で用いる多項式の次数 $d$ は，$d \ge t - 1$ かつ $n \ge 2d + 1$ を満たすように選ぶ．
-前者は $t-1$ 人の結託に対して $\Pi_{\mathsf{MPC}}$ の秘匿性が成り立つための条件，後者は\ref{sec:mpc}節で述べた $\Pi_{\mathsf{MPC}}$ の性質が成り立つための条件である．
+\sys{}を実行する直前のエポックにおいて，各参加者$P_i$（$i\in N$）はシェア$(x_i,y_i)$をもつ．
+ここで，$g$を$g(0)=s$を満たす次数$t-1$の多項式と定義すると，$x_1,\dots,x_n\in\mathbb{F}_p$は$0$でない互いに異なる評価点であり，$y_i=g(x_i)$である．
+\sys{}を実行したことによって得られる新たなシェアを$(x'_i,y'_i)$と表し，以後，各参加者がこれを得ることを目指す．
+$s$を復元するために古いシェアを$\mathcal{F}_{\mathsf{MPC}}$に入力する$t$人の集合$T\subseteq N$（$|T|=t$）を，あらかじめ公開で定めておく．
+$\mathcal{F}_{\mathsf{MPC}}$の実現で用いる多項式の次数$d$は，$d\geq t-1$かつ$n\geq2d+1$を満たすように選ぶ．
+前者は$t-1$人の結託に対して$\mathcal{F}_{\mathsf{MPC}}$の実現が安全であるための条件，後者は\ref{sec:background}節で述べた実現の条件である．
 
-$s = \sum\limits_{k \in T} \gamma_k y_k$ を満たすラグランジュ係数 $\gamma_k$（$k \in T$）を，以後扱いやすいように次のように定義する．
+$s=\sum_{k\in T}\gamma_ky_k$を満たすラグランジュ係数$\gamma_k$（$k\in T$）を，次のように変形して用いる．
 \begin{equation}
-  \gamma_k
-  = \frac{\prod_{m \in T \setminus \{k\}} x_m}{\prod_{m \in T \setminus \{k\}} (x_m - x_k)}
-  = \frac{M}{x_k D_k}
+\gamma_k=\frac{\prod_{m\in T\setminus\{k\}}x_m}{\prod_{m\in T\setminus\{k\}}(x_m-x_k)}=\frac{M}{x_kD_k}
+\label{eq:lagrange}
 \end{equation}
-ここで $M = \prod_{m \in T} x_m$，$D_k = \prod_{m \in T \setminus \{k\}} (x_m - x_k)$ である．
-この変形により，分子 $\prod_{m \in T \setminus \{k\}} x_m$ が $k$ ごとに異なるため $t$ 回必要だった分子の積の計算を，$k$ によらない $M$ の1回の計算に収めることができる．
-また，各因子 $x_m / (x_m - x_k)$ ごとに逆元を計算すると $k$ ごとに $t-1$ 回必要だった逆元の計算を，$(x_k D_k)^{-1}$ の1回に収めることも可能とする．
+ここで$M=\prod_{m\in T}x_m$，$D_k=\prod_{m\in T\setminus\{k\}}(x_m-x_k)$である．
+この変形により，各$k$について個別に求める必要があった分子の積は，$k$に依存しない$M$の1回の計算に集約される．
+同様に，各因子$x_m/(x_m-x_k)$の逆元を個別に求める場合には$k$ごとに$t-1$回の逆元計算を要するが，式(\ref{eq:lagrange})では$(x_kD_k)^{-1}$の1回に削減される．
 
-\sys{} は次の手順からなる．
+\sys{}は次の手順からなる．
 \begin{enumerate}
-\item 各 $P_j$（$j \in N$）は新しい評価点 $x'_j \xleftarrow{\$} \mathbb{F}$ を選び，$\Pi_{\mathsf{MPC}}.\textsf{Input}(x'_j)$ によって $[x'_j]$ を配る．
-      各 $P_k$（$k \in T$）は，自分の古いシェアの評価点 $x_k$ と値 $y_k$ を，$\Pi_{\mathsf{MPC}}.\textsf{Input}(x_k)$，$\Pi_{\mathsf{MPC}}.\textsf{Input}(y_k)$ によって $[x_k]$，$[y_k]$ として配る．
-\item $[M] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}(\{[x_m]\}_{m \in T})$ を計算する．
-\item 各 $k \in T$ について，各 $m \in T \setminus \{k\}$ に対して $[x_m - x_k] \gets \Pi_{\mathsf{MPC}}.\textsf{Add}([x_m], [-x_k])$ を計算し，
-      $[D_k] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}(\{[x_m - x_k]\}_{m \in T \setminus \{k\}})$ を計算する．
-\item 各 $k \in T$ について，次を計算する．
-      \[ [x_k D_k] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}([x_k], [D_k]) \]
-\item 各 $k \in T$ について，次を計算する．
-      \[ [(x_k D_k)^{-1}] \gets \Pi_{\mathsf{MPC}}.\textsf{Inv}([x_k D_k]) \]
-      $x_k$ は $0$ でなく，$T$ の評価点は互いに異なるので，$x_k D_k \ne 0$ である．
-\item 各 $k \in T$ について，次を計算する．
-      \[ [\gamma_k] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}([M], [(x_k D_k)^{-1}]) \]
-\item 各 $k \in T$ について $[\gamma_k y_k] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}([\gamma_k], [y_k])$ を計算し，
-      $[s] \gets \Pi_{\mathsf{MPC}}.\textsf{Add}(\{[\gamma_k y_k]\}_{k \in T})$ を計算する．
-\item $\ell = 1, \dots, t-1$ について $[c_\ell] \gets \Pi_{\mathsf{MPC}}.\textsf{Rand}()$ を計算する．
-      これにより，新しい多項式 $g'(X) = s + \sum\limits_{\ell=1}^{t-1} c_\ell X^\ell$ が，秘密分散された形で定まる．
-\item 各 $j \in N$ と $\ell = 2, \dots, t-1$ について，$[x'^{\,\ell}_j] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}([x'^{\,\ell-1}_j], [x'_j])$ を計算する．
-      ただし $[x'^{\,1}_j] = [x'_j]$ とする．
-\item 各 $j \in N$ について，$\ell = 1, \dots, t-1$ に対して $[c_\ell x'^{\,\ell}_j] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}([c_\ell], [x'^{\,\ell}_j])$ を計算し，
-      $[y'_j] \gets \Pi_{\mathsf{MPC}}.\textsf{Add}([s], \{[c_\ell x'^{\,\ell}_j]\}_{\ell = 1}^{t-1})$ を計算する．
-      このとき $y'_j = g'(x'_j)$ である．
-\item 各 $j \in N$ について $y'_j \gets \Pi_{\mathsf{MPC}}.\textsf{OpenTo}(P_j, [y'_j])$ を実行し，$P_j$ だけが $y'_j$ を得る．
-      $P_j$ の新しいシェアは $(x'_j, y'_j)$ である．
-\item 各 $P_j$（$j \in N$）は $u'_j = F(x'_j)$ を計算し，追跡者と検証者に送る．
-      新しい追跡鍵と検証鍵は $\mathsf{tk}' = \mathsf{vk}' = (u'_1, \dots, u'_n)$ である．
-\item 全員が手順を終えたことを確認したのち，各 $P_i$（$i \in N$）は古いシェア $(x_i, y_i)$ と，新しいシェア以外に手順中に得たすべての値を消去する．
+\item 各$P_j$（$j\in N$）は新しい評価点$x'_j\xleftarrow{\$}\mathbb{F}_p$を選び，$[x'_j]\leftarrow\mathcal{F}_{\mathsf{MPC}}.\mathsf{Input}(P_j,x'_j)$とする．各$P_k$（$k\in T$）は，自分の古いシェアの評価点と評価値について，$[x_k]\leftarrow\mathcal{F}_{\mathsf{MPC}}.\mathsf{Input}(P_k,x_k)$，$[y_k]\leftarrow\mathcal{F}_{\mathsf{MPC}}.\mathsf{Input}(P_k,y_k)$とする．
+\item $[M]\leftarrow\mathcal{F}_{\mathsf{MPC}}.\mathsf{Mul}(\{[x_m]\}_{m\in T})$を計算する．また，各$k\in T$について，$m\in T\setminus\{k\}$ごとに$\mathcal{F}_{\mathsf{MPC}}.\mathsf{Add}$により$[x_m-x_k]$を求め，$[D_k]\leftarrow\mathcal{F}_{\mathsf{MPC}}.\mathsf{Mul}(\{[x_m-x_k]\}_{m\in T\setminus\{k\}})$を計算する．
+\item 各$k\in T$について，次を順に計算する．
+\begin{align*}
+  [x_kD_k]&\leftarrow\mathcal{F}_{\mathsf{MPC}}.\mathsf{Mul}([x_k],[D_k])\\
+  [(x_kD_k)^{-1}]&\leftarrow\mathcal{F}_{\mathsf{MPC}}.\mathsf{Inv}([x_kD_k])\\
+  [\gamma_k]&\leftarrow\mathcal{F}_{\mathsf{MPC}}.\mathsf{Mul}([M],[(x_kD_k)^{-1}])
+\end{align*}
+$x_k\neq0$であり$T$の評価点は互いに異なるので，$x_kD_k\neq0$である．
+\item 各$k\in T$について$[\gamma_ky_k]\leftarrow\mathcal{F}_{\mathsf{MPC}}.\mathsf{Mul}([\gamma_k],[y_k])$を計算し，$[s]\leftarrow\mathcal{F}_{\mathsf{MPC}}.\mathsf{Add}(\{[\gamma_ky_k]\}_{k\in T})$を計算する．
+\item $\ell=1,\dots,t-1$について$[c_\ell]\leftarrow\mathcal{F}_{\mathsf{MPC}}.\mathsf{Rand}()$を計算する．これにより，新しい多項式$g'(X)=s+\sum_{\ell=1}^{t-1}c_\ell X^\ell$が$\mathcal{F}_{\mathsf{MPC}}$の中で定まる．
+\item 各$j\in N$について，$[x'^{\ell}_j]$（$\ell=2,\dots,t-1$）を計算する．ただし$[x'^{1}_j]=[x'_j]$とし，$\ell\leq2^{i}$までが得られているとき，$2^{i}<\ell\leq2^{i+1}$について$[x'^{\ell}_j]\leftarrow\mathcal{F}_{\mathsf{MPC}}.\mathsf{Mul}([x'^{2^{i}}_j],[x'^{\ell-2^{i}}_j])$を並列に計算する．続いて，$\ell=1,\dots,t-1$に対して$[c_\ell x'^{\ell}_j]\leftarrow\mathcal{F}_{\mathsf{MPC}}.\mathsf{Mul}([c_\ell],[x'^{\ell}_j])$を計算し，$[y'_j]\leftarrow\mathcal{F}_{\mathsf{MPC}}.\mathsf{Add}([s],\{[c_\ell x'^{\ell}_j]\}_{\ell=1}^{t-1})$を計算する．このとき$y'_j=g'(x'_j)$である．
+\item 各$j\in N$について$y'_j\leftarrow\mathcal{F}_{\mathsf{MPC}}.\mathsf{OpenTo}(P_j,[y'_j])$を実行し，$P_j$だけが$y'_j$を得る．$P_j$の新しいシェアは$(x'_j,y'_j)$である．
+\item 各$P_j$（$j\in N$）は$u'_j=F(x'_j)$を計算し，追跡者と検証者に送る．新しい追跡鍵と検証鍵は$\mathsf{tk}'=\mathsf{vk}'=(u'_1,\dots,u'_n)$である．
+\item 全員が手順を終えたことを確認したのち，各$P_i$（$i\in N$）は古いシェア$(x_i,y_i)$と，新しいシェア以外に手順中に得たすべての値を消去する．
 \end{enumerate}
 
-以上の構成について，次の定理が成り立つ．
-証明は \ref{sec:analysis} 節で示す．
+
+% \subsection{\sys{}}
+% \label{sec:cons}
+
+% 本節では，\ref{sec:definition}節で定義した$\mathsf{Refresh}$機能を具体化するプロトコルとして\sys{}を構成する．
+% \sys{}では，まずあらかじめ決めた$t$人の参加者が自分の古いシェア（評価点と値）を，各参加者が自分で新しく選んだ評価点を，それぞれ\ref{sec:mpc}節の秘密計算$\Pi_{\mathsf{MPC}}$により秘密分散した状態で全員に渡す．
+% 参加者全員は，それらからラグランジュ補間によって秘密$s$を求め，新しい多項式を選び，各参加者の新しいシェアを計算する．
+% これらはすべて秘密分散したまま行い，最後に各参加者は自分の新しいシェアだけを受け取る．
+% \ref{sec:mpc}節で述べたとおり，$\Pi_{\mathsf{MPC}}.\textsf{Open}$と$\Pi_{\mathsf{MPC}}.\textsf{OpenTo}$以外のサブプロトコルは値を明かさないため，高々$d$人のsemi-honestな参加者の結託に対して，古い評価点とシェア，新しい評価点は持ち主以外に知られず，ラグランジュ補間に用いる係数と$s$は誰にも知られない．
+% また，評価点も毎回選び直すので，あるエポックで漏れた評価点は次のエポックでは使えなくなる．
+
+% \sys{}を実行する直前のエポックにおいて，各参加者$P_i$（$i \in N$）はシェア$(x_i, y_i)$を持つ．
+% ここで，$g$を$g(0) = s$を満たす次数$t-1$の多項式と定義すると，$x_1, \dots, x_n \in \mathbb{F}_p$は$0$でない互いに異なる評価点であり，$y_i = g(x_i)$である．
+% \sys{}を実行したことによって得られる新たなシェアを$(x'_i, y'_i)$と表し，以後，各参加者がこれを得ることを目指す．
+% $s$を復元するために，始めに古いシェアを秘密分散で配る$t$人の集合$T \subseteq N$（$|T| = t$）を，あらかじめ公開で定めておく．
+% $\Pi_{\mathsf{MPC}}$で用いる多項式の次数$d$は，$d \ge t - 1$かつ$n \ge 2d + 1$を満たすように選ぶ．
+% 前者は$t-1$人の結託に対して$\Pi_{\mathsf{MPC}}$の秘匿性が成り立つための条件，後者は\ref{sec:mpc}節で述べた$\Pi_{\mathsf{MPC}}$の性質が成り立つための条件である．
+
+% $s = \sum\limits_{k \in T} \gamma_k y_k$を満たすラグランジュ係数$\gamma_k$（$k \in T$）を，以後扱いやすいように次のように定義する．
+% \begin{equation}
+%   \gamma_k
+%   = \frac{\prod_{m \in T \setminus \{k\}} x_m}{\prod_{m \in T \setminus \{k\}} (x_m - x_k)}
+%   = \frac{M}{x_k D_k}
+% \end{equation}
+% ここで$M = \prod_{m \in T} x_m$，$D_k = \prod_{m \in T \setminus \{k\}} (x_m - x_k)$である．
+% この変形により，分子$\prod_{m \in T \setminus \{k\}} x_m$が$k$ごとに異なるため$t$回必要だった分子の積の計算を，$k$によらない$M$の1回の計算に収めることができる．
+% また，各因子$x_m / (x_m - x_k)$ごとに逆元を計算すると$k$ごとに$t-1$回必要だった逆元の計算を，$(x_k D_k)^{-1}$の1回に収めることも可能とする．
+
+% \sys{}は次の手順からなる．
+% \begin{enumerate}
+% \item 各$P_j$（$j \in N$）は新しい評価点$x'_j \xleftarrow{\$} \mathbb{F}_p$を選び，$\Pi_{\mathsf{MPC}}.\textsf{Input}(x'_j)$によって$[x'_j]$を配る．
+%       各$P_k$（$k \in T$）は，自分の古いシェアの評価点$x_k$と値$y_k$を，$\Pi_{\mathsf{MPC}}.\textsf{Input}(x_k)$，$\Pi_{\mathsf{MPC}}.\textsf{Input}(y_k)$によって$[x_k]$，$[y_k]$として配る．
+% \item $[M] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}(\{[x_m]\}_{m \in T})$を計算する．
+% \item 各$k \in T$について，各$m \in T \setminus \{k\}$に対して$[x_m - x_k] \gets \Pi_{\mathsf{MPC}}.\textsf{Add}([x_m], [-x_k])$を計算し，
+%       $[D_k] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}(\{[x_m - x_k]\}_{m \in T \setminus \{k\}})$を計算する．
+% \item 各$k \in T$について，次を計算する．
+%       \[ [x_k D_k] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}([x_k], [D_k]) \]
+% \item 各$k \in T$について，次を計算する．
+%       \[ [(x_k D_k)^{-1}] \gets \Pi_{\mathsf{MPC}}.\textsf{Inv}([x_k D_k]) \]
+%       $x_k$は$0$でなく，$T$の評価点は互いに異なるので，$x_k D_k \ne 0$である．
+% \item 各$k \in T$について，次を計算する．
+%       \[ [\gamma_k] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}([M], [(x_k D_k)^{-1}]) \]
+% \item 各$k \in T$について$[\gamma_k y_k] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}([\gamma_k], [y_k])$を計算し，
+%       $[s] \gets \Pi_{\mathsf{MPC}}.\textsf{Add}(\{[\gamma_k y_k]\}_{k \in T})$を計算する．
+% \item $\ell = 1, \dots, t-1$について$[c_\ell] \gets \Pi_{\mathsf{MPC}}.\textsf{Rand}()$を計算する．
+%       これにより，新しい多項式$g'(X) = s + \sum\limits_{\ell=1}^{t-1} c_\ell X^\ell$が，秘密分散された形で定まる．
+% \item 各$j \in N$と$\ell = 2, \dots, t-1$について，$[x'^{\,\ell}_j] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}([x'^{\,\ell-1}_j], [x'_j])$を計算する．
+%       ただし$[x'^{\,1}_j] = [x'_j]$とする．
+% \item 各$j \in N$について，$\ell = 1, \dots, t-1$に対して$[c_\ell x'^{\,\ell}_j] \gets \Pi_{\mathsf{MPC}}.\textsf{Mul}([c_\ell], [x'^{\,\ell}_j])$を計算し，
+%       $[y'_j] \gets \Pi_{\mathsf{MPC}}.\textsf{Add}([s], \{[c_\ell x'^{\,\ell}_j]\}_{\ell = 1}^{t-1})$を計算する．
+%       このとき$y'_j = g'(x'_j)$である．
+% \item 各$j \in N$について$y'_j \gets \Pi_{\mathsf{MPC}}.\textsf{OpenTo}(P_j, [y'_j])$を実行し，$P_j$だけが$y'_j$を得る．
+%       $P_j$の新しいシェアは$(x'_j, y'_j)$である．
+% \item 各$P_j$（$j \in N$）は$u'_j = F(x'_j)$を計算し，追跡者と検証者に送る．
+%       新しい追跡鍵と検証鍵は$\mathsf{tk}' = \mathsf{vk}' = (u'_1, \dots, u'_n)$である．
+% \item 全員が手順を終えたことを確認したのち，各$P_i$（$i \in N$）は古いシェア$(x_i, y_i)$と，新しいシェア以外に手順中に得たすべての値を消去する．
+% \end{enumerate}
+
+\paragraph{計算量}
+\label{sec:complexity}
+
+\sys{}の効率を，メッセージ計算量，通信計算量，時間計算量の3つで評価する．
+
+メッセージ計算量は$O(n^2)$である．
+$\mathsf{Mul}$以外の演算と手順8の送信は，同じ相手に送る値を1つのメッセージにまとめると，各参加者が他の全参加者に送る定数回のラウンドで実行でき，1ラウンドあたり$O(n^2)$通である．
+また，DamgårdとNielsenの$\mathsf{Mul}$は各参加者と1人の代表者の間の送受信のみで済むため，並列に実行できるものをまとめると1段あたり$O(n)$通であり，段数は後述のとおり$O(\log t)$である．
+
+通信計算量は$O(n^2t)$である．
+$\mathsf{Mul}$は手順2〜4で$O(t^2)$回，手順6で$O(nt)$回呼び出され，同方式では1回あたり$O(n)$個の体の元を送るため，合計$O(n^2t)$個となる．
+$\mathsf{Inv}$は内部で値を1回公開するため1回あたり$O(n^2)$個を要し，$t$回で$O(n^2t)$個である．
+その他の演算はいずれも合計$O(n^2)$個に収まる．
+
+時間計算量は$O(\log t)$ラウンドである．
+$m$個の値の積を2つずつ木の形に計算すると，逐次に必要な$\mathsf{Mul}$は$\lceil\log_2m\rceil$段で済む．
+最も因子の多い$M$でも$m=t$であり，手順6の$[x'^{\ell}_j]$の計算も$\lceil\log_2(t-1)\rceil$段で済む．
+$\mathsf{Mul}$以外の演算は定数ラウンドで実行できる．
+
+以上の構成について，次の定理が成り立つ．証明は\ref{sec:analysis}節で示す．
 
 \begin{theorem}
-\label{thm:correctness}
-\sys{} を用いた提案方式は正当性（定義~\ref{def:correctness}）をもつ．
-\end{theorem}
-
-\begin{theorem}
-\label{thm:secrecy}
-\sys{} を用いた提案方式は秘匿性（定義~\ref{def:secrecy}）と追跡者に対する秘匿性（定義~\ref{def:tracer-secrecy}）をもつ．
-\end{theorem}
-
-\begin{theorem}
-\label{thm:ni}
-$F$ が一方向性関数であるとき，\sys{} を用いた提案方式は非帰責性（定義~\ref{def:ni}）をもつ．
-\end{theorem}
-
-\begin{theorem}
-\label{thm:trace}
-\sys{} を用いた提案方式は追跡可能性（定義~\ref{def:trace}）をもつ．
+\label{thm:main}
+$F$を一方向性関数とし，$d\geq t-1$かつ$n\geq2d+1$とする．
+このとき，\sys{}を用いた提案方式は，\ref{sec:definition}節で定義したセキュリティモデルのもとで，正当性（定義~\ref{def:correctness}），秘匿性（定義~\ref{def:secrecy}），追跡者秘匿性（定義~\ref{def:tracer-secrecy}），追跡可能性（定義~\ref{def:trace}），非帰責性（定義~\ref{def:ni}）をすべて満たす．
 \end{theorem}
 
 

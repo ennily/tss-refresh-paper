@@ -2,51 +2,65 @@
 \label{sec:definition}
 % 敵対者の定義を書く
 
-本節では，TSS に Refresh を組み込んだプロアクティブ追跡可能秘密分散のモデル  Proactive Traceable Secret Sharing (\model{})を定義する。
-\model{} の全体像を図~\ref{fig:ptss} に示す．
+本節では，秘密を変えずに参加者がシェアを更新する処理（Refresh）をTSSに組み込んだ，プロアクティブ追跡可能秘密分散（Proactive Traceable Secret Sharing，PTSS）を定義する．
+
+TSSの安全性は，敵対者が腐敗させる参加者が運用期間全体を通じて$t-1$人以下であることを前提とする．
+ここで腐敗（corruption）とは敵対者が参加者の内部状態を取得することであり，腐敗していない参加者を正直な参加者とよぶ．
+しかし運用期間が長くなると，それまでに腐敗した参加者の数は次第に増え，敵対者の手元にシェアが蓄積されるため，最終的に$t$個以上のシェアが集められるおそれがある．
+このような敵対者は，腐敗させる参加者を時間とともに移動させるmobile adversary~\cite{OY91}としてモデル化される．
+mobile adversaryへの対策としては，一般に，シェアを定期的にRefreshして過去に漏えいしたシェアを無効化するプロアクティブ秘密分散~\cite{HJKY95}が用いられる．
+PTSSは，TSSの追跡と検証の仕組みを保ったまま，mobile adversaryのもとでも秘密を守ることを目指す．
+PTSSの全体像を図~\ref{fig:ptss}に示す．
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{PTSS.pdf}
-  \caption{\model{} の概要}%要確認：キャプション
+  \caption{PTSSの機能（$n=4$，$t=3$）．
+  \protect\ajMaru{1}$\mathsf{Share}$によるシェアと鍵の配布，\protect\ajMaru{2}$\mathsf{Refresh}$によるシェアと鍵の更新，\protect\ajMaru{3}$\mathsf{Rec}$による復元，\protect\ajMaru{4}復元箱$R$からの$\mathsf{Trace}$，\protect\ajMaru{5}$\mathsf{Verify}$による検証．
+  黒塗りは敵対者と腐敗した参加者を表し，実線は値の受け渡しを，点線は$\mathsf{Rec}$による復元を表す．}%要確認：線の使い分けを図側で直したら凡例を合わせる
   \label{fig:ptss}
 \end{figure}
 
 
-\subsection{\model{}のセキュリティモデル}
+\subsection{PTSSのセキュリティモデル}
 \label{sec:model}
 
 \subsubsection{時間の導入}
-静的な従来モデル~\cite{GSS21,BPR24}とは異なり，本稿では，時間の経過に伴うシェアの更新と敵対者による腐敗（corruption）対象の動的な変化を扱う．%後半の「侵害」あたりの言い回し要確認
-そこで， $\mathsf{Refresh}$プロトコルの各実行により区切られるエポック $e=0,1,2,\dots$ という時間単位を導入する．
-各エポック $e$ は，通常期間とrefresh期間からなり，エポック$e=0$は，ディーラーによる $\mathsf{Share}$アルゴリズムの完了とともに始まる．
-エポック $e$ の refresh 期間では$\mathsf{Refresh}$プロトコル が実行され，その完了とともにエポック $e+1$ へと移行する．
-エポック $e$ の間，$P_i$ はシェア $\mathsf{sh}_i^{(e)}$ を，追跡者は追跡鍵 $\mathsf{tk}^{(e)}$ を，検証者は検証鍵 $\mathsf{vk}^{(e)}$ を保持する．
+腐敗対象が固定された従来のTSSモデル~\cite{GSS21,BPR24}とは異なり，本稿では，時間の経過に伴うシェアの更新と腐敗対象の移動を扱う．%要確認：「腐敗」の定義を2章に入れる
+そこで，エポック$e=0,1,2,\dots$という時間単位を導入する．
+エポック$e=0$は，ディーラーによる$\mathsf{Share}$アルゴリズムの完了とともに始まる．
+エポック$e$とエポック$e+1$の間をエポック境界（epoch boundary）とよぶ．
+エポック境界では$\mathsf{Refresh}$が実行され，完了とともにエポック$e+1$が始まる．
+エポック$e$の間，$P_i$はシェア$\mathsf{sh}_i^{(e)}$を，追跡者は追跡鍵$\mathsf{tk}^{(e)}$を，検証者は検証鍵$\mathsf{vk}^{(e)}$を保持する．
+参加者は，エポック境界の終わりに，直前のエポックのシェアと$\mathsf{Refresh}$の実行中に得た値のうち新たなシェア以外のすべてを消去する．
+
+% \subsubsection{時間の導入}
+% 腐敗対象が固定された従来モデル~\cite{GSS21,BPR24}とは異なり，本稿では，時間の経過に伴うシェアの更新と敵対者による腐敗（corruption）対象の移動を扱う．%後半の「侵害」あたりの言い回し要確認
+% そこで，$\mathsf{Refresh}$プロトコルの各実行により区切られるエポック$e=0,1,2,\dots$という時間単位を導入する．
+% 各エポック$e$は，通常期間とrefresh期間からなり，エポック$e=0$は，ディーラーによる$\mathsf{Share}$アルゴリズムの完了とともに始まる．
+% エポック$e$のrefresh期間では$\mathsf{Refresh}$プロトコル が実行され，その完了とともにエポック$e+1$へと移行する．
+% エポック$e$の間，$P_i$はシェア$\mathsf{sh}_i^{(e)}$を，追跡者は追跡鍵$\mathsf{tk}^{(e)}$を，検証者は検証鍵$\mathsf{vk}^{(e)}$を保持する．
 
 \subsubsection{通信の仮定}
-ネットワークは同期型であり，送信されたメッセージは決められた時間内に必ず届くものとする．
-参加者間，ならびに参加者と追跡者および検証者の間には秘匿通信路が存在し，敵対者は自らが腐敗させていない者どうしの通信内容を知ることができない．
-また，参加者の停止故障は生じないものとする．
+本稿では同期型ネットワークを想定する．同期型ネットワークでは，送信されたメッセージは決められた時間内に必ず届く．
+参加者間，ならびに参加者と追跡者および検証者の間には秘匿通信路が存在し，敵対者は腐敗させていない者どうしの通信内容を知ることができない．
+また，参加者は途中で停止することなく$\mathsf{Refresh}$を最後まで実行するものとする．
 
 \subsubsection{敵対者モデル}
 \label{sec:adversary}
-本稿では，参加者を動的に腐敗させる単一の敵対者 $\mathcal{A}$ を考える．
-TSS において自身のシェアを第三者に漏洩する参加者，すなわち裏切り者は $\mathcal{A}$ により腐敗した参加者としてモデル化し，漏洩したシェアから復元箱を構成する主体は $\mathcal{A}$ 自身としてモデル化する．
-$\mathcal{A}$ は，攻撃の対象とするエポック $e^*$ を自ら選び，エポック $0$ から $e^*$ までの間に参加者を腐敗させる．
+本稿では，腐敗させる参加者を時間とともに移動させる敵対者$\mathcal{A}$を考える．
+裏切り者は$\mathcal{A}$により腐敗した参加者として，漏えいしたシェアから復元箱$R$を構成する主体は$\mathcal{A}$自身としてモデル化する．
 
-$\mathcal{A}$ は各エポック $e$ において，それまでに得た情報に基づいて腐敗させる参加者の集合 $C^{(e)} \subseteq N$ を適応的に選択する．
-$\mathcal{A}$ は参加者を腐敗させると，その時点で当該参加者が保持している内部状態をすべて取得する（ただし，すでに消去された情報は取得できない）．
-腐敗した参加者は準正直（semi-honest）であり，すべての期間を通じてプロトコルに従い，保持する値を書き換えない．
-腐敗から回復した参加者は再び正直な参加者として振る舞うが，$\mathcal{A}$ が腐敗期間中に取得した情報は失われない．
-また，エポック $e$ の refresh 期間中に腐敗した参加者の集合を $B^{(e)}$ とする．
-これらの参加者は更新前後のシェアを同時に保持しうるため，エポック $e$ と $e+1$ の双方において腐敗しているものとみなす．
-すなわち，$B^{(e)} \subseteq C^{(e)} \cap C^{(e+1)}$ かつ $|B^{(e)}| \le d$ とする（$d$ は \ref{sec:construction} 節で定める $\mathsf{Refresh}$ のパラメータである）．
-ディーラーと検証者は常に正直であり，$\mathcal{A}$ に腐敗させられることはない．
+$\mathcal{A}$は各エポック$e$において，それまでに得た情報に基づいて腐敗させる参加者の集合$C^{(e)} \subseteq N$を適応的に選択する．
+$\mathcal{A}$は参加者を腐敗させると，その時点で当該参加者が保持している内部状態をすべて取得する．
+腐敗した参加者はsemi-honestとする．すなわち，腐敗した参加者はプロトコルに従うが，$\mathcal{A}$は腐敗によって得た値を用いて任意の計算を行うことができる．
+腐敗から回復した参加者は再び正直な参加者として振る舞うが，$\mathcal{A}$が腐敗期間中に取得した情報は失われない．
+また，エポック$e$とエポック$e+1$の間のエポック境界で腐敗した参加者の集合を$B^{(e)}\subseteq N$とする．
+これらの参加者は更新前後のシェアを同時に保持しうるため，エポック$e$と$e+1$の双方において腐敗しているものとみなす．
+すなわち，$B^{(e)}\subseteq C^{(e)}\cap C^{(e+1)}$かつ$|B^{(e)}|\le d$とする（$d$は\ref{sec:construction}節で定める$\mathsf{Refresh}$のパラメータである）．
+ディーラーと検証者は常に正直であり，$\mathcal{A}$に腐敗させられることはない．
 追跡者と検証者は，それぞれ追跡鍵と検証鍵を公開せずに保持する．
-追跡者は，追跡可能性の定義においては正直であり，追跡鍵は $\mathcal{A}$ に渡らない．
-一方で，追跡者に対する秘匿性および非帰責性の定義においては，追跡者も $\mathcal{A}$ により腐敗し，$\mathcal{A}$ は全エポックの追跡鍵を得て，$\mathsf{Trace}$ の出力に代えて任意の $(I,\pi)$ を検証者に提出できる．
-$\mathcal{A}$ は，腐敗によって得た値を用いて任意の計算を行うことができ，復元箱や偽の証拠はこの計算の結果として構成される．
-各エポックで腐敗させられる参加者の上限数や $\mathcal{A}$ の計算能力は，\ref{sec:security-def} 節の各安全性定義において個別に定める．
+各エポックで腐敗させられる参加者の上限数，追跡者を腐敗させられるかどうか，および$\mathcal{A}$の計算能力は，\ref{sec:security-def}節の各安全性定義において個別に定める．
 
 % \paragraph{腐敗の仕方．}
 % $\mathcal{A}$ は各エポック $e$ において，それまでに得た情報に基づいて腐敗させる参加者の集合 $C^{(e)} \subseteq N$ を適応的に選択する．
@@ -68,336 +82,381 @@ $\mathcal{A}$ は，腐敗によって得た値を用いて任意の計算を行
 
 
 
-\subsection{\model{}の定義}
+\subsection{PTSSの定義}
 \label{sec:security-def}
 
-\subsubsection{構文}
+\subsubsection{機能}
 \label{sec:syntax}
-\newcommand{\refresh}{\mathsf{Refresh}}
-本稿では，\ref{sec:tss} 節で述べた TSS の 4 つのアルゴリズムに $\refresh$ を加えた方式を，プロアクティブ追跡可能秘密分散（Proactive Traceable Secret Sharing; PTSS）とよぶ．
-
-本研究では、BPR24 にならい，$\mathsf{Share}$ は1回の実行で1人分のシェアを生成するものとし，$n$ 人分のシェアは $\mathsf{Share}$ を $n$ 回実行して得る．
-このとき全員のシェアが同じ秘密の正しいシェアとなるよう，各実行には共通の値として相関文字列 $\rho\in\{0,1\}^\kappa$（$\kappa=\kappa(\lambda,n,t)$）を与える．
-\ref{sec:tss} 節の方式では，$\rho$ は $g(0)=s$ を満たす次数 $t-1$ の多項式 $g$ の定数項以外の係数であり，評価点 $x_i$ は各実行で独立に選ばれる．
-
-プロアクティブ追跡可能秘密分散 $\mathsf{PTSS}=(\mathsf{Share},\mathsf{Refresh},\mathsf{Rec},\mathsf{Trace},\mathsf{Verify})$ は，４つの PPT アルゴリズムと１つのプロトコルからなり，それぞれ次の機能をもつ．
+$\mathsf{PTSS}=(\mathsf{Share},\mathsf{Refresh},\mathsf{Rec},\mathsf{Trace},\mathsf{Verify})$は，\ref{sec:background}節で述べたTSSの4つのアルゴリズムと同様の入出力をもつ機能に，シェアと鍵を更新する機能$\mathsf{Refresh}$を加えたものである．
+各機能の入出力は以下のとおりである．
 \begin{description}
-  \item[$\mathsf{Share}$：] $\mathsf{Share}(1^\lambda,s,n,t,\rho)\to(\mathsf{sh}_i^{(0)},\mathsf{tk}_i^{(0)},\mathsf{vk}_i^{(0)})$は秘密分散アルゴリズムである．
-        セキュリティパラメータ $1^\lambda$，秘密 $s$，参加者数 $n$，閾値 $t\le n$，相関文字列 $\rho\in\{0,1\}^\kappa$（$\kappa=\kappa(\lambda,n,t)$）を入力とし，シェア $\mathsf{sh}_i^{(0)}$，追跡鍵の構成要素 $\mathsf{tk}_i^{(0)}$，検証鍵の構成要素 $\mathsf{vk}_i^{(0)}$ を出力する．
-        ディーラーはこれを各 $i\in N$ について実行し，$\mathsf{sh}_i^{(0)}$ を $P_i$ に，$\mathsf{tk}^{(0)}$ を追跡者に，$\mathsf{vk}^{(0)}$ を検証者に配布したのち，自身の内部状態を消去して離脱する．
-        このとき，追跡鍵と検証鍵はいずれも公開されず，それぞれ追跡者と検証者のみが保持する．
-  \item[$\mathsf{Refresh}$：] $\mathsf{Refresh}\langle P_1(\mathsf{sh}_1^{(e)}),\dots,P_n(\mathsf{sh}_n^{(e)})\rangle\to\bigl((\mathsf{sh}_i^{(e+1)})_{i\in N},\ \mathsf{tk}^{(e+1)},\ \mathsf{vk}^{(e+1)}\bigr)$は参加者全員で実行するシェアの更新プロトコルである．
-        各 $P_i$ は $\mathsf{sh}_i^{(e)}$ を入力として $\mathsf{sh}_i^{(e+1)}$ を得て，追跡者は $\mathsf{tk}^{(e+1)}$ を，検証者は $\mathsf{vk}^{(e+1)}$ を受け取る．
-  \item[$\mathsf{Rec}$：] $\mathsf{Rec}(\{\mathsf{sh}_{i_1}^{(e)},\dots,\mathsf{sh}_{i_t}^{(e)}\})\to s$は決定的な秘密復元アルゴリズムである．
-        同じエポックのシェア $t$ 個を入力とし，秘密 $s$ を出力する．
-        入力を集合で書くのは，$\mathsf{Rec}$ がシェアの並び順によらないことを表すためである．
-  \item[$\mathsf{Trace}$：] $\mathsf{Trace}^R(\mathsf{tk}^{(e)},1^{1/\delta})\to(I,\pi)$は確率的な追跡アルゴリズムである．
-        現エポックの追跡鍵 $\mathsf{tk}^{(e)}$ と誤差パラメータ $\delta$ を入力とし，復元箱 $R$ にブラックボックスとしてアクセスして，裏切り者の集合 $I\subseteq N$ とその証拠 $\pi$ を出力する．
-  \item[$\mathsf{Verify}$：] $\mathsf{Verify}(\mathsf{vk}^{(e)},I,\pi)\to\{0,1\}$は決定的な検証アルゴリズムである．
-        現エポックの検証鍵 $\mathsf{vk}^{(e)}$，裏切り者とされた集合 $I$，証拠 $\pi$ を入力とし，$\pi$ が $I$ の裏切りを示す証拠として正しければ $1$ を，そうでなければ $0$ を出力する．
+  \item[$\mathsf{Share}$：] $\mathsf{Share}(1^\lambda,s,n,t,\rho)\to(\mathsf{sh}_i^{(0)},\mathsf{tk}_i^{(0)},\mathsf{vk}_i^{(0)})$は秘密を分散する機能である（図~\ref{fig:ptss}の\ajMaru{1}）．
+        セキュリティパラメータ$1^\lambda$，秘密$s$，参加者数$n$，しきい値$t\le n$，相関文字列$\rho\in\{0,1\}^\kappa$（$\kappa=\kappa(\lambda,n,t)$）を入力とし，シェア$\mathsf{sh}_i^{(0)}$，追跡鍵の構成要素$\mathsf{tk}_i^{(0)}$，検証鍵の構成要素$\mathsf{vk}_i^{(0)}$を出力する．
+        ディーラーはこれを各$i\in N$について実行し，$\mathsf{sh}_i^{(0)}$を$P_i$に，追跡鍵$\mathsf{tk}^{(0)}=(\mathsf{tk}_1^{(0)},\dots,\mathsf{tk}_n^{(0)})$を追跡者に，検証鍵$\mathsf{vk}^{(0)}=(\mathsf{vk}_1^{(0)},\dots,\mathsf{vk}_n^{(0)})$を検証者に配布したのち，自身の内部状態を消去する．
+  \item[$\mathsf{Refresh}$：] $\mathsf{Refresh}\langle P_1(\mathsf{sh}_1^{(e)}),\dots,P_n(\mathsf{sh}_n^{(e)})\rangle\to\bigl((\mathsf{sh}_i^{(e+1)})_{i\in N},\ \mathsf{tk}^{(e+1)},\ \mathsf{vk}^{(e+1)}\bigr)$は，参加者全員のシェアからシェアと鍵を更新する機能である（図~\ref{fig:ptss}の\ajMaru{2}）．
+        各$P_i$は$\mathsf{sh}_i^{(e)}$を入力として$\mathsf{sh}_i^{(e+1)}$を得て，追跡者は新しいシェアに対応する追跡鍵$\mathsf{tk}^{(e+1)}$を，検証者は新しいシェアに対応する検証鍵$\mathsf{vk}^{(e+1)}$を受け取る．
+  \item[$\mathsf{Rec}$：] $\mathsf{Rec}(\{\mathsf{sh}_{i_1}^{(e)},\dots,\mathsf{sh}_{i_t}^{(e)}\})\to s$は秘密を復元する機能である（図~\ref{fig:ptss}の\ajMaru{3}）．
+        同じエポックのシェア$t$個を入力とし，秘密$s$を出力する．
+        入力を集合で書くのは，$\mathsf{Rec}$がシェアの並び順によらないことを表すためである．
+  \item[$\mathsf{Trace}$：] $\mathsf{Trace}^R(\mathsf{tk}^{(e)},1^{1/\delta})\to(I,\pi)$は裏切り者を追跡する機能である（図~\ref{fig:ptss}の\ajMaru{4}）．
+        現エポックの追跡鍵$\mathsf{tk}^{(e)}$と誤差パラメータ$\delta$を入力とし，復元箱$R$にブラックボックスとしてアクセスして，裏切り者の集合$I\subseteq N$とその証拠$\pi$を出力する．
+  \item[$\mathsf{Verify}$：] $\mathsf{Verify}(\mathsf{vk}^{(e)},I,\pi)\to\{0,1\}$は証拠を検証する機能である（図~\ref{fig:ptss}の\ajMaru{5}）．
+        現エポックの検証鍵$\mathsf{vk}^{(e)}$，裏切り者とされた集合$I$，証拠$\pi$を入力とし，$\pi$が$I$の裏切りを示す証拠として正しければ$1$を，そうでなければ$0$を出力する．
 \end{description}
 
-$\mathsf{Share}$，$\mathsf{Rec}$，$\mathsf{Trace}$，$\mathsf{Verify}$ は BPR24~\cite{BPR24} の構文にエポックの添字を加えたものであり，新たに加わったプロトコルは $\mathsf{Refresh}$ である．
-ディーラーは$\mathsf{Share}$の直後に離脱するため，$\mathsf{Refresh}$ は参加者が手元のシェアのみから実行する対話プロトコルとして定める．
-$\mathsf{Refresh}$ の出力は $\mathsf{Share}$ の出力と同じ形をもち，同じ $\mathsf{Rec}$ で復元できる．
-一方で $\mathsf{Trace}$ と $\mathsf{Verify}$ は常に現エポックの鍵だけを用い，異なるエポックのシェアや鍵を組み合わせた場合は考えない．
+$\mathsf{Share}$，$\mathsf{Rec}$，$\mathsf{Trace}$，$\mathsf{Verify}$の鍵とシェアはBPR24~\cite{BPR24}の入出力にエポックの添字を加えたものであり，\ref{sec:background}節で述べた方式で実現できる．
+$\mathsf{Refresh}$を実現する具体的なプロトコルについては\ref{sec:construction}節で記述する．
+
+BPR24にならい，$\mathsf{Share}$は1回の実行で1人分のシェアを生成する．
+全員のシェアが同じ秘密の正しいシェアとなるよう，各実行には共通の相関文字列$\rho$を与える．
+\ref{sec:background}節の方式では，$\rho$は$g(0)=s$を満たす次数$t-1$の多項式$g$の定数項以外の$t-1$個の係数を表すビット列であり，評価点$x_i$は各実行で独立に選ばれる．
+$\mathsf{Refresh}$の出力は$\mathsf{Share}$の出力と同じ形をもち，同じ$\mathsf{Rec}$で復元できる．
+$\mathsf{Trace}$と$\mathsf{Verify}$は常に現エポックの鍵だけを用い，異なるエポックのシェアや鍵を組み合わせた場合は考えない．
 
 
-\subsubsection{正当性}
+\subsubsection{要件}
+\label{sec:requirements-ptss}
+PTSSの要件として，正当性と安全性を定義する．
 
 \begin{definition}[正当性]
 \label{def:correctness}
-任意のエポック $e$ について，エポック $e$ の任意の $t$ 個のシェアから，無視できる確率を除いて $\mathsf{Rec}$ により秘密 $s$ を復元できるとき，PTSSは正当性をもつという（BPR24 の Def.~1 の拡張）．
+任意のエポック$e$と，エポック$e$の任意の$t$個のシェアについて，$\mathsf{Rec}$が秘密$s$を出力する確率が$1-\mathsf{negl}(\lambda)$以上であるとき，PTSSは正当性をもつという（BPR24のDef.~1の拡張）．
 \end{definition}
 
+安全性を定義するにあたり，$\mathcal{A}$が攻撃の対象として選ぶエポックを$e^*$とする．
+エポック$0$から$e^*$までの間に$\mathcal{A}$が得る情報全体を$\mathsf{View}_{\mathcal{A}}$と表す．
+すなわち$\mathsf{View}_{\mathcal{A}}$は，各エポック$e\le e^*$で腐敗させた参加者$C^{(e)}$のシェアと，エポック$e$とエポック$e+1$の間のエポック境界で腐敗させた参加者$B^{(e)}$がその間に保持した値からなる．
+秘匿性と追跡者秘匿性は計算量無制限の$\mathcal{A}$に対して，追跡可能性と非帰責性はPPTの$\mathcal{A}$に対して要求する．
 
-\subsubsection{安全性}
-\label{sec:requirements-ptss}
-
-% PTSS の安全性要件は，BPR24 の各定義を次のように変更したものとする．
-% いずれの要件でも，BPR24 において敵対者が得る情報（$\mathsf{Share}$，即ちエポック$0$ の出力の一部）を，エポック $0$ から $e^*$ までの間に得る情報に置き換える．
-% すなわち $\mathcal{A}$ は，各エポック $e$ で侵害した参加者 $C^{(e)}$ のシェアを得るとともに，refresh 期間中に侵害した参加者 $B^{(e)}$ については，その期間に保持した値をすべて得る．
-% また，秘匿性と追跡者に対する秘匿性は計算量無制限の $\mathcal{A}$ に対して，追跡可能性と非帰責性は PPT の $\mathcal{A}$ に対して要求する．
-
-PTSS の安全性要件を次のように定義する．
-以下では，$\mathcal{A}$ がエポック $0$ から $e^*$ までの間に得る情報全体を $\mathcal{A}$ のビューとよび，$\mathsf{View}_{\mathcal{A}}$ と書く．
-すなわち $\mathsf{View}_{\mathcal{A}}$ は，各エポック $e\le e^*$ で腐敗させた参加者 $C^{(e)}$ のシェアと，refresh 期間中に腐敗させた参加者 $B^{(e)}$ がその期間に保持した値からなる．
-秘匿性と追跡者に対する秘匿性は計算量無制限の $\mathcal{A}$ に対して，追跡可能性と非帰責性は PPT の $\mathcal{A}$ に対して要求する．
-
-\begin{definition}[秘匿性]
+\begin{definition}[秘匿性]%要確認：秘匿性の名前（memo-07）
 \label{def:secrecy}
-各エポックで $|C^{(e)}|\le t-1$ とし，任意の秘密 $s_0,s_1$ について，$\mathsf{View}_{\mathcal{A}}$ から秘密 $s_0,s_1$ のどちらが分散されたかを区別できないとき，PTSS は秘匿性をもつという（BPR24 の Def.~2 の拡張）．
-ここで区別できないとは，$s_0$ を分散したときと $s_1$ を分散したときの，$\mathcal{A}$ に与えられる情報の分布の統計的距離が，$\lambda$ について無視できることをいう．
+各エポックで$|C^{(e)}|\le t-1$とする．
+任意の秘密$s_0,s_1$について，$s_0$を分散した場合と$s_1$を分散した場合とで，$\mathsf{View}_{\mathcal{A}}$の分布の統計的距離が$\mathsf{negl}(\lambda)$以下であるとき，PTSSは秘匿性をもつという（BPR24のDef.~2の拡張）．
 \end{definition}
 
-\begin{definition}[追跡者に対する秘匿性]
+\begin{definition}[追跡者秘匿性]%要確認：秘匿性の名前（memo-07）
 \label{def:tracer-secrecy}
-定義~\ref{def:secrecy} の $\mathsf{View}_{\mathcal{A}}$ に加えて全エポックの追跡鍵 $\mathsf{tk}^{(0)},\dots,\mathsf{tk}^{(e^*)}$ を $\mathcal{A}$ に与えても，秘密 $s_0,s_1$ のどちらが分散されたかを区別できないとき，PTSS は追跡者に対する秘匿性をもつという（BPR24 の Def.~3 の拡張）．
-ここで区別できないことの意味は，定義~\ref{def:secrecy} に従う．
-\end{definition}
-
-\begin{definition}[非帰責性]
-\label{def:ni}
-$\mathcal{A}$ は，濡れ衣を着せる標的とする参加者 $P_{i^*}$（$i^*\in N$）を自ら選ぶ．
-$P_{i^*}$ をエポック $e^*$ で腐敗させないことを条件に腐敗させる参加者数に制限を設けず，$\mathsf{View}_{\mathcal{A}}$ に加えて全エポックの追跡鍵と検証鍵を $\mathcal{A}$ に与える．
-このとき $\mathcal{A}$ が，$i^*\in I^*$ かつ $\mathsf{Verify}(\mathsf{vk}^{(e^*)},I^*,\pi)=1$ を満たす $(I^*,\pi)$ を出力する確率が無視できるとき，PTSS は非帰責性をもつという（BPR24 の Def.~6 の拡張）．
+定義~\ref{def:secrecy}において，$\mathsf{View}_{\mathcal{A}}$に全エポックの追跡鍵$\mathsf{tk}^{(0)},\dots,\mathsf{tk}^{(e^*)}$を加えても同じ条件が成り立つとき，PTSSは追跡者秘匿性をもつという（BPR24のtracer secrecyに対応）．
 \end{definition}
 
 \begin{definition}[有効な復元箱]
 \label{def:good-box}
-$f$ 個のシェア $\mathsf{sh}=(\mathsf{sh}_1,\allowbreak\dots,\mathsf{sh}_f)$ を埋め込んだ復元箱 $R$ が，一様な秘密と一様な相関文字列から $\mathsf{Share}$ で生成した $t-f$ 個のシェア $\mathsf{sh}'=(\mathsf{sh}'_1,\dots,\mathsf{sh}'_{t-f})$ を入力したとき，確率 $\epsilon$ 以上で $\mathsf{Rec}(\mathsf{sh},\mathsf{sh}')$ を出力するならば，$R$ は $\epsilon$-有効であるという（BPR24 の Def.~7）．
-ここで確率は $\mathsf{sh}'$ の生成と $R$ の乱数についてとる．
+$\epsilon\in[0,1]$とし，$f$個のシェア$\mathsf{sh}_1,\dots,\mathsf{sh}_f$を埋め込んだ復元箱$R$を考える．
+一様な秘密と一様な相関文字列から$\mathsf{Share}$で生成した$t-f$個のシェア$\mathsf{sh}'_1,\dots,\mathsf{sh}'_{t-f}$について，
+$R(\mathsf{sh}'_1,\dots,\mathsf{sh}'_{t-f})=\mathsf{Rec}(\{\mathsf{sh}_1,\dots,\mathsf{sh}_f,\mathsf{sh}'_1,\dots,\mathsf{sh}'_{t-f}\})$
+となる確率が$\epsilon$以上であるとき，$R$は$\epsilon$-有効であるという（BPR24のDef.~7）．
+ここで確率は$\mathsf{sh}'_1,\dots,\mathsf{sh}'_{t-f}$の生成と$R$の乱数についてとる．
 \end{definition}
 
 \begin{definition}[追跡可能性]
 \label{def:trace}
-各エポックで $|C^{(e)}|\le t-1$ とし，秘密 $s^*$ を $\mathbb{F}_p$ から一様に選ぶ．
-$\mathcal{A}$ は $\mathsf{View}_{\mathcal{A}}$ を用いて，$I:=C^{(e^*)}$ のエポック $e^*$ のシェアを埋め込んだ復元箱 $R$ を作る．
-$R$ が $\epsilon$-有効であり，かつ $\mathsf{Trace}^R(\mathsf{tk}^{(e^*)},1^{1/\epsilon})$ が $I'=I$ と $\mathsf{Verify}(\mathsf{vk}^{(e^*)},I',\pi)=1$ をともに満たす $(I',\pi)$ を出力しない確率を $p_{\mathcal{A}}$ とする．
-任意の PPT 敵対者 $\mathcal{A}$ について $\bigl|p_{\mathcal{A}}-1/p\bigr|$ が $\lambda$ について無視できるとき，PTSS は追跡可能性をもつという（BPR24 の Def.~8 の拡張）．
+各エポックで$|C^{(e)}|\le t-1$とし，秘密$s^*$を$\mathbb{F}_p$から一様に選ぶ．
+$\mathcal{A}$は$\mathsf{View}_{\mathcal{A}}$を用いて，$I:=C^{(e^*)}$のエポック$e^*$のシェアを埋め込んだ復元箱$R$を作る．
+任意のPPT敵対者$\mathcal{A}$について，$R$が$\epsilon$-有効であるにもかかわらず，$\mathsf{Trace}^R(\mathsf{tk}^{(e^*)},1^{1/\epsilon})$が$I'=I$かつ$\mathsf{Verify}(\mathsf{vk}^{(e^*)},I',\pi)=1$を満たす$(I',\pi)$を出力しない確率が$1/p+\mathsf{negl}(\lambda)$以下であるとき，PTSSは追跡可能性をもつという（BPR24のDef.~8の拡張）．
 \end{definition}
-% 
-% \paragraph{追跡可能性．}
-% BPR24 の追跡可能性は，裏切り者が作った有効な復元箱から裏切り者を特定できることを要求する．
-% ここで復元箱が有効であるとは，ランダムに選択した秘密と相関文字列を $\mathsf{Share}$ に入力し生成した新たなシェアを，復元箱に入力として与えたとき，高い確率で正しく復元することをいう（Def.~7, 8）．
-% しかし mobile な敵対者は，過去のエポックで正直な参加者の評価点やその像(F(x))を知りうる．
-% そのような $\mathcal{A}$ は，正直な参加者の本物のシェアにだけ応答し，追跡者が作る新しいシェアには応答しない復元箱を作れる．
-% この箱は売り物としては役に立つが有効な箱ではないため，BPR24 の定義をエポックごとに適用するだけでは追跡の対象から外れてしまう．
-% そこで，正直な参加者の現在のシェアが新しいシェアと区別できないという条件を加える．
-% 
-% \begin{definition}[追跡可能性]
-% \label{def:trace}
-% PTSS が次の2条件を満たすとき，追跡可能性をもつという．
-% \begin{enumerate}
-%   \item \textbf{エポック内の追跡．}
-%         $\mathcal{A}$ はエポック $e^*$ まで参加者を腐敗させ（各エポックで $|C^{(e)}|\le t-1$），$I:=C^{(e^*)}$ のエポック $e^*$ のシェアから復元箱 $R$ を作る．
-%         この $R$ に対して，エポック $e^*$ の $\mathsf{tk}^{(e^*)}$，$\mathsf{vk}^{(e^*)}$ を用いて BPR24 の Def.~8（自明な分割，$\delta=\epsilon$）が成り立つ．
-%   \item \textbf{シェアの識別不能性．}
-%         $\mathcal{A}$ は上と同様にエポック $e^*$ まで参加者を腐敗させたのち，$|H|=t-|I|$ を満たす $H\subseteq N\setminus I$ を選ぶ．
-%         $b\xleftarrow{\$}\{0,1\}$ とし，$b=0$ ならば $H$ の参加者のエポック $e^*$ のシェアを，$b=1$ ならばランダムな秘密と相関文字列から $\mathsf{Share}$ で生成した $|H|$ 個の新しいシェアを，順序をランダムにして $\mathcal{A}$ に与える．
-%         $\mathcal{A}$ の出力を $b'$ として，任意の PPT 敵対者 $\mathcal{A}$ について
-%         \[
-%           \mathsf{Adv}^{\mathrm{shind}}_{\mathcal{A}}(\lambda):=\Bigl|\Pr[b'=b]-\tfrac12\Bigr|
-%         \]
-%         が $\lambda$ について無視できる．
-% \end{enumerate}
-% \end{definition}
-% 
-% 2つ目の条件が成り立てば，本物のシェアに対して正しく復元する箱は，新しいシェアに対しても無視できる差を除いて同じ確率で正しく復元する．
-% したがってそのような箱は有効な箱であり，1つ目の条件により追跡される．
-% 
-% \paragraph{補足．}
-なお、このとき$\mathsf{Trace}$ と $\mathsf{Verify}$ は現エポックの鍵だけを用いることに注意されたい．
-過去のエポックで $P_{i^*}$ を腐敗させた $\mathcal{A}$ はそのエポックの証拠（評価点）を知っているため，過去の検証鍵に対して濡れ衣を防ぐことは原理的にできないからである．
-また，定義~\ref{def:good-box} で試験に用いるシェアを一様な秘密と相関文字列から生成するのは，$\mathsf{Refresh}$ 後の相関文字列が誰にも知られないためである．
-% さらに $e^*=0$ のとき，各要件は BPR24 の対応する定義に一致する．
 
-% \subsubsection{エポックをまたぐ実行}
-% \label{sec:exec}
+\begin{definition}[非帰責性]
+\label{def:ni}
+$\mathcal{A}$は，偽の証拠により裏切り者に仕立てる標的として参加者$P_{i^*}$（$i^*\in N$）を自ら選ぶ．
+$\mathcal{A}$は，$P_{i^*}$をエポック$e^*$で腐敗させない限り何人の参加者を腐敗させてもよく，$\mathsf{View}_{\mathcal{A}}$に加えて全エポックの追跡鍵と検証鍵を得る．
+任意のPPT敵対者$\mathcal{A}$について，$\mathcal{A}$が$i^*\in I^*$かつ$\mathsf{Verify}(\mathsf{vk}^{(e^*)},I^*,\pi)=1$を満たす$(I^*,\pi)$を出力する確率が$\mathsf{negl}(\lambda)$以下であるとき，PTSSは非帰責性をもつという（BPR24のDef.~6の拡張）．
+\end{definition}
 
-% 以下の安全性定義は，いずれも挑戦者と敵対者 $\mathcal{A}$ の間の実験として与える．
-% 挑戦者は方式を正しく実行する主体であり，ディーラー，正直な参加者，および正直な追跡者・検証者の役割をまとめて担う．
-% どの実験でも，$\mathcal{A}$ がエポックをまたいで参加者を侵害していく部分は共通であるため，これを図~\ref{fig:exec} の手続き $\mathsf{Exec}$ としてまとめておく．
-
-% 手続き $\mathsf{Exec}$ は，\ref{sec:model} 節の敵対者モデルをそのまま書き下したものである．
-% 各エポックで $\mathcal{A}$ は侵害する集合 $C^{(e)}$ を選び，その参加者が保持するシェアを得る．
-% refresh 期間中に侵害した参加者 $i\in B^{(e)}$ については，その参加者が refresh 期間中に保持した値，すなわち入力したシェア，用いた乱数，受信したメッセージ，得られた新しいシェアをすべて得る．
-% これを $P_i$ のビューとよび，$\mathsf{view}_i^{(e)}$ と書く．
-% 実験ごとに異なるのは，侵害する集合に課す条件 $\mathsf{Cond}$ と，追加で $\mathcal{A}$ に渡す鍵の集合 $\mathsf{leak}\subseteq\{\mathsf{tk},\mathsf{vk}\}$ の2点だけである．
-
-% \begin{figure}[t]
-% \centering
-% \fbox{\begin{minipage}{0.95\linewidth}
-% \small
-% $\mathsf{Exec}^{\mathcal{A}}_{\mathsf{Cond},\mathsf{leak}}(e^*,\mathsf{st})$\\[2pt]
-% 前提：$\mathsf{Share}$ が実行済みであり，$P_i$ は $\mathsf{sh}_i^{(0)}$ を，追跡者は $\mathsf{tk}^{(0)}$ を，検証者は $\mathsf{vk}^{(0)}$ を保持している．
-% \begin{enumerate}
-%   \setlength{\itemsep}{0pt}
-%   \item $e=0,1,\dots,e^*$ について次を順に行う．
-%   \begin{enumerate}
-%     \item $(C^{(e)},\mathsf{st})\leftarrow\mathcal{A}(\mathsf{st})$．
-%           ただし $C^{(e)}$ は $\mathsf{Cond}$ を満たし，$e\ge1$ ならば $B^{(e-1)}\subseteq C^{(e)}$ を満たす．
-%     \item $\mathcal{A}$ に $\{\mathsf{sh}_i^{(e)}\}_{i\in C^{(e)}}$ を渡す．
-%           $\mathsf{tk}\in\mathsf{leak}$ ならば $\mathsf{tk}^{(e)}$ を，$\mathsf{vk}\in\mathsf{leak}$ ならば $\mathsf{vk}^{(e)}$ も渡す．
-%     \item $e<e^*$ ならば，$(B^{(e)},\mathsf{st})\leftarrow\mathcal{A}(\mathsf{st})$ とする．
-%           ただし $B^{(e)}\subseteq C^{(e)}$ かつ $|B^{(e)}|\le d$ である．
-%           $\mathsf{Refresh}$ を実行し，$\mathcal{A}$ に $\{\mathsf{view}_i^{(e)}\}_{i\in B^{(e)}}$ を渡す．
-%           $\mathsf{Refresh}$ が $\bot$ を出力した場合は，その実行のビューも渡したうえで，新しい乱数で $\mathsf{Refresh}$ をやり直す．
-%   \end{enumerate}
-%   \item $\mathsf{st}$ を出力する．
-% \end{enumerate}
-% \end{minipage}}
-% \caption{エポックをまたぐ実行．$\mathcal{A}$ は条件を満たすように集合を選ぶものとする．}
-% \label{fig:exec}
-% \end{figure}
-
-% %------------------------------------------------------------
 % \subsubsection{正当性}
-
-% 正当性は，何回 $\mathsf{Refresh}$ を実行した後でも，同じエポックのシェアが $t$ 個あれば秘密を復元できることを要求する．
 
 % \begin{definition}[正当性]
 % \label{def:correctness}
-% 任意の $\lambda$，秘密 $s$，$0<t\le n$，相関文字列 $\rho$，エポック $e\ge0$，および $|J|=t$ を満たす任意の $J=\{i_1,\dots,i_t\}\subseteq N$ について，
-% $\mathsf{Share}(1^\lambda,s,n,t,\rho)$ ののち $\mathsf{Refresh}$ を正しく $e$ 回実行し，いずれの実行も $\bot$ を出力しなかったとき，
-% \[
-%   \Pr\bigl[\mathsf{Rec}(\mathsf{sh}_{i_1}^{(e)},\dots,\mathsf{sh}_{i_t}^{(e)})=s\bigr]\ \ge\ 1-\epsilon(\lambda)
-% \]
-% が成り立つならば，方式は $\epsilon$-正当であるという．
+% 任意のエポック$e$について，エポック$e$の任意の$t$個のシェアから，無視できる確率を除いて$\mathsf{Rec}$により秘密$s$を復元できるとき，PTSSは正当性をもつという（BPR24のDef.~1の拡張）．
 % \end{definition}
 
-% $\mathsf{Refresh}$ が $\bot$ を出力する確率は，正当性とは別に \ref{sec:analysis} 節で評価する．
 
-% %------------------------------------------------------------
-% \subsubsection{秘匿性}
+% \subsubsection{安全性}
+% \label{sec:requirements-ptss}
 
-% 秘匿性は，$\mathcal{A}$ が全エポックを通じて得た情報からは，秘密について何も分からないことを要求する．
-% $\mathcal{A}$ は各エポックで閾値未満の参加者を侵害でき，refresh 期間中に侵害した参加者のビューも得る．
-% 追跡者に対する秘匿性では，これに加えて全エポックの追跡鍵も $\mathcal{A}$ に渡す．
-% いずれも，$\mathcal{A}$ が2つの秘密 $s_0,s_1$ のどちらが分散されたかを当てられないこととして定める（図~\ref{fig:sec}）．
+% % PTSS の安全性要件は，BPR24 の各定義を次のように変更したものとする．
+% % いずれの要件でも，BPR24 において敵対者が得る情報（$\mathsf{Share}$，即ちエポック$0$ の出力の一部）を，エポック $0$ から $e^*$ までの間に得る情報に置き換える．
+% % すなわち $\mathcal{A}$ は，各エポック $e$ で侵害した参加者 $C^{(e)}$ のシェアを得るとともに，refresh 期間中に侵害した参加者 $B^{(e)}$ については，その期間に保持した値をすべて得る．
+% % また，秘匿性と追跡者に対する秘匿性は計算量無制限の $\mathcal{A}$ に対して，追跡可能性と非帰責性は PPT の $\mathcal{A}$ に対して要求する．
 
-% \begin{figure}[t]
-% \centering
-% \fbox{\begin{minipage}{0.95\linewidth}
-% \small
-% $\mathsf{ExpSec}^{\mathcal{A}}_{\mathsf{leak}}(\lambda)$
-% \begin{enumerate}
-%   \setlength{\itemsep}{0pt}
-%   \item $(n,t,e^*,s_0,s_1,\mathsf{st})\leftarrow\mathcal{A}(1^\lambda)$
-%   \item $b\xleftarrow{\$}\{0,1\}$，\ $\rho\xleftarrow{\$}\{0,1\}^\kappa$
-%   \item 各 $i\in N$ について $(\mathsf{sh}_i^{(0)},\mathsf{tk}_i^{(0)},\mathsf{vk}_i^{(0)})\leftarrow\mathsf{Share}(1^\lambda,s_b,n,t,\rho)$
-%   \item $\mathsf{st}\leftarrow\mathsf{Exec}^{\mathcal{A}}_{\mathsf{Cond},\mathsf{leak}}(e^*,\mathsf{st})$．
-%         ただし $\mathsf{Cond}$：すべての $e$ で $|C^{(e)}|\le t-1$
-%   \item $b'\leftarrow\mathcal{A}(\mathsf{st})$．$b'=b$ ならば $1$ を，そうでなければ $0$ を出力する
-% \end{enumerate}
-% \end{minipage}}
-% \caption{秘匿性の実験．}
-% \label{fig:sec}
-% \end{figure}
+% PTSSの安全性要件を次のように定義する．
+% 以下では，$\mathcal{A}$がエポック$0$から$e^*$までの間に得る情報全体を$\mathcal{A}$のビューとよび，$\mathsf{View}_{\mathcal{A}}$と書く．
+% すなわち$\mathsf{View}_{\mathcal{A}}$は，各エポック$e\le e^*$で腐敗させた参加者$C^{(e)}$のシェアと，refresh期間中に腐敗させた参加者$B^{(e)}$がその期間に保持した値からなる．
+% 秘匿性と追跡者秘匿性は計算量無制限の$\mathcal{A}$に対して，追跡可能性と非帰責性はPPTの$\mathcal{A}$に対して要求する．
 
-% \begin{definition}[秘匿性，追跡者に対する秘匿性]
+% \begin{definition}[秘匿性]
 % \label{def:secrecy}
-% 計算能力に制限のない任意の敵対者 $\mathcal{A}$ について
-% \[
-%   \Bigl|\Pr\bigl[\mathsf{ExpSec}^{\mathcal{A}}_{\emptyset}(\lambda)=1\bigr]-\tfrac12\Bigr|\ \le\ \epsilon(\lambda)
-% \]
-% が成り立つならば，方式は $\epsilon$-秘匿性をもつという．
-% $\mathsf{leak}=\{\mathsf{tk}\}$ としても同じ不等式が成り立つならば，方式は $\epsilon$-追跡者に対する秘匿性をもつという．
+% 各エポックで$|C^{(e)}|\le t-1$とし，任意の秘密$s_0,s_1$について，$\mathsf{View}_{\mathcal{A}}$から秘密$s_0,s_1$のどちらが分散されたかを区別できないとき，PTSSは秘匿性をもつという（BPR24のDef.~2の拡張）．
+% ここで区別できないとは，$s_0$を分散したときと$s_1$を分散したときの，$\mathcal{A}$に与えられる情報の分布の統計的距離が，$\lambda$について無視できることをいう．
 % \end{definition}
 
-% %------------------------------------------------------------
-% \subsubsection{追跡可能性}
-
-% 追跡可能性は，裏切り者が作った復元箱から，裏切り者を特定できることを要求する．
-% 復元箱はあるエポックのシェアから作られ，次のエポックのシェアに対しては役に立たないので，追跡は箱が作られたエポックの中で，そのエポックの追跡鍵を用いて行う．
-
-% 追跡の対象とする復元箱は，次の意味で良い箱とする．
-% $\mathsf{sh}\xleftarrow{\$}\mathsf{SH}_{\lambda,n,t}$ で，$\rho\xleftarrow{\$}\{0,1\}^\kappa$ と秘密 $s\xleftarrow{\$}\mathsf{SCRT}_\lambda$ を選んで $\mathsf{Share}(1^\lambda,s,n,t,\rho)$ を実行し，その出力のシェアを1つ得ることを表す．
-% $f$ 個のシェア $\mathsf{sh}=(\mathsf{sh}_1,\dots,\mathsf{sh}_f)$ に対して，復元箱 $R$ が
-% \[
-%   \Pr\bigl[R(\mathsf{sh}')=\mathsf{Rec}(\mathsf{sh},\mathsf{sh}')\bigr]\ \ge\ \epsilon
-% \]
-% を満たすとき，$R$ は $(\mathsf{sh},\epsilon)$-良いという．
-% ここで $\mathsf{sh}'=(\mathsf{sh}'_1,\dots,\mathsf{sh}'_{t-f})$ であり，確率は $\mathsf{sh}'_j\xleftarrow{\$}\mathsf{SH}_{\lambda,n,t}$ と $R$ の乱数についてとる．
-% これは BPR24 の universally good に相当する．
-
-% ただし，良い箱が追跡できることだけでは，mobile な敵対者に対しては不十分である．
-% 過去のエポックで正直な参加者の評価点やその像を知った $\mathcal{A}$ は，正直な参加者の本物のシェアにだけ応答し，追跡者が作る人工的なシェアには応答しない箱を作りうる．
-% このような箱は売り物としては役に立つが，上の意味では良い箱ではないため，追跡の対象から外れてしまう．
-% そこで追跡可能性には，正直な参加者の現在のシェアが，$\mathcal{A}$ から見て $\mathsf{SH}_{\lambda,n,t}$ から新たに選んだシェアと区別できないという条件を加える（図~\ref{fig:trace}）．
-
-% \begin{figure}[t]
-% \centering
-% \fbox{\begin{minipage}{0.95\linewidth}
-% \small
-% $\mathsf{ExpTrace}^{\mathcal{A}}_{\epsilon}(\lambda)$
-% \begin{enumerate}
-%   \setlength{\itemsep}{0pt}
-%   \item $(n,t,e^*,\mathsf{st})\leftarrow\mathcal{A}(1^\lambda)$
-%   \item $s^*\xleftarrow{\$}\mathsf{SCRT}_\lambda$，\ $\rho\xleftarrow{\$}\{0,1\}^\kappa$
-%   \item 各 $i\in N$ について $(\mathsf{sh}_i^{(0)},\mathsf{tk}_i^{(0)},\mathsf{vk}_i^{(0)})\leftarrow\mathsf{Share}(1^\lambda,s^*,n,t,\rho)$
-%   \item $\mathsf{st}\leftarrow\mathsf{Exec}^{\mathcal{A}}_{\mathsf{Cond},\emptyset}(e^*,\mathsf{st})$．
-%         ただし $\mathsf{Cond}$：すべての $e$ で $|C^{(e)}|\le t-1$，かつ $C^{(e^*)}\neq\emptyset$
-%   \item $I:=C^{(e^*)}$，\ $f:=|I|$，\ $\mathsf{sh}:=(\mathsf{sh}_i^{(e^*)})_{i\in I}$
-%   \item $R\leftarrow\mathcal{A}(\mathsf{st})$
-%   \item $R$ が $(\mathsf{sh},\epsilon)$-良くなければ $0$ を出力する
-%   \item $(I',\pi)\leftarrow\mathsf{Trace}^{R}(\mathsf{tk}^{(e^*)},1^{1/\epsilon})$
-%   \item $I'=I$ かつ $\mathsf{Verify}(\mathsf{vk}^{(e^*)},I',\pi)=1$ ならば $0$ を，そうでなければ $1$ を出力する
-% \end{enumerate}
-% \medskip
-% $\mathsf{ExpShInd}^{\mathcal{A}}(\lambda)$
-% \begin{enumerate}
-%   \setlength{\itemsep}{0pt}
-%   \item $\mathsf{ExpTrace}$ の手順 1〜5 を実行する
-%   \item $(H,\mathsf{st})\leftarrow\mathcal{A}(\mathsf{st})$．ただし $H\subseteq N\setminus I$，$|H|=t-f$
-%   \item $b\xleftarrow{\$}\{0,1\}$．$j\in H$ について，$b=0$ ならば $z_j:=\mathsf{sh}_j^{(e^*)}$，$b=1$ ならば $z_j\xleftarrow{\$}\mathsf{SH}_{\lambda,n,t}$
-%   \item $b'\leftarrow\mathcal{A}(\mathsf{st},\{z_j\}_{j\in H})$（$z_j$ はランダムな順序で渡す）．$b'=b$ ならば $1$ を，そうでなければ $0$ を出力する
-% \end{enumerate}
-% \end{minipage}}
-% \caption{追跡可能性の実験．}
-% \label{fig:trace}
-% \end{figure}
-
-% \begin{definition}[追跡可能性]
-% \label{def:trace}
-% 任意の PPT 敵対者 $\mathcal{A}$ について，次の2つがともに $\lambda$ について無視できるならば，方式は追跡可能性をもつという．
-% \begin{gather*}
-%   \Bigl|\Pr\bigl[\mathsf{ExpTrace}^{\mathcal{A}}_{\epsilon}(\lambda)=1\bigr]-\tfrac{1}{|\mathsf{SCRT}_\lambda|}\Bigr|,\\
-%   \Bigl|\Pr\bigl[\mathsf{ExpShInd}^{\mathcal{A}}(\lambda)=1\bigr]-\tfrac12\Bigr|
-% \end{gather*}
+% \begin{definition}[追跡者秘匿性]
+% \label{def:tracer-secrecy}
+% 定義~\ref{def:secrecy}の$\mathsf{View}_{\mathcal{A}}$に加えて全エポックの追跡鍵$\mathsf{tk}^{(0)},\dots,\mathsf{tk}^{(e^*)}$を$\mathcal{A}$に与えても，秘密$s_0,s_1$のどちらが分散されたかを区別できないとき，PTSSは追跡者秘匿性（BPR24のtracer secrecyに対応）をもつという（BPR24のDef.~3の拡張）．
+% ここで区別できないことの意味は，定義~\ref{def:secrecy}に従う．
 % \end{definition}
-
-% 1つ目は，箱が作られたエポックの追跡鍵で良い箱を追跡できることを表す．
-% $1/|\mathsf{SCRT}_\lambda|$ を差し引くのは，シェアを使わずに当て推量で秘密を出力する箱を除くためである．
-% 2つ目は，正直な参加者の本物のシェアにだけ応答する箱を作れないことを表す．
-% 実際，2つ目が成り立てば，本物のシェアに対して確率 $\epsilon$ 以上で秘密を出力する箱は，無視できる差を除いて $(\mathsf{sh},\epsilon)$-良い箱でもあり，1つ目により追跡される．
-
-% %------------------------------------------------------------
-% \subsubsection{非帰責性}
-
-% 非帰責性は，正直な参加者に濡れ衣を着せられないことを要求する．
-% ここでは追跡者も $\mathcal{A}$ に侵害されており，$\mathcal{A}$ は全エポックの追跡鍵と検証鍵を得る．
-% また，標的とする参加者 $P_{i^*}$ 以外は，各エポックで何人でも侵害できる．
-% それでも $\mathcal{A}$ は，現エポックの検証鍵のもとで $P_{i^*}$ の裏切りを示す証拠を作れないことを要求する（図~\ref{fig:ni}）．
-
-% \begin{figure}[t]
-% \centering
-% \fbox{\begin{minipage}{0.95\linewidth}
-% \small
-% $\mathsf{ExpNI}^{\mathcal{A}}(\lambda)$
-% \begin{enumerate}
-%   \setlength{\itemsep}{0pt}
-%   \item $(n,t,i^*,e^*,s,\mathsf{st})\leftarrow\mathcal{A}(1^\lambda)$
-%   \item $\rho\xleftarrow{\$}\{0,1\}^\kappa$
-%   \item 各 $i\in N$ について $(\mathsf{sh}_i^{(0)},\mathsf{tk}_i^{(0)},\mathsf{vk}_i^{(0)})\leftarrow\mathsf{Share}(1^\lambda,s,n,t,\rho)$
-%   \item $\mathsf{st}\leftarrow\mathsf{Exec}^{\mathcal{A}}_{\mathsf{Cond},\{\mathsf{tk},\mathsf{vk}\}}(e^*,\mathsf{st})$．
-%         ただし $\mathsf{Cond}$：$i^*\notin C^{(e^*)}$
-%   \item $(I^*,\pi)\leftarrow\mathcal{A}(\mathsf{st})$
-%   \item $i^*\in I^*$ かつ $\mathsf{Verify}(\mathsf{vk}^{(e^*)},I^*,\pi)=1$ ならば $1$ を，そうでなければ $0$ を出力する
-% \end{enumerate}
-% \end{minipage}}
-% \caption{非帰責性の実験．}
-% \label{fig:ni}
-% \end{figure}
 
 % \begin{definition}[非帰責性]
 % \label{def:ni}
-% 任意の PPT 敵対者 $\mathcal{A}$ について $\Pr\bigl[\mathsf{ExpNI}^{\mathcal{A}}(\lambda)=1\bigr]$ が $\lambda$ について無視できるならば，方式は非帰責性をもつという．
+% $\mathcal{A}$は，偽の証拠により裏切り者に仕立てる標的として参加者$P_{i^*}$（$i^*\in N$）を自ら選ぶ．
+% $P_{i^*}$をエポック$e^*$で腐敗させないことを条件に腐敗させる参加者数に制限を設けず，$\mathsf{View}_{\mathcal{A}}$に加えて全エポックの追跡鍵と検証鍵を$\mathcal{A}$に与える．
+% このとき$\mathcal{A}$が，$i^*\in I^*$かつ$\mathsf{Verify}(\mathsf{vk}^{(e^*)},I^*,\pi)=1$を満たす$(I^*,\pi)$を出力する確率が無視できるとき，PTSSは非帰責性をもつという（BPR24のDef.~6の拡張）．
 % \end{definition}
 
-% $B^{(e)}\subseteq C^{(e)}\cap C^{(e+1)}$ であるから，$P_{i^*}$ はエポック $e^*$ の前後の refresh 期間にも侵害されない．
-% また，通常期間には $P_{i^*}$ 以外の全員を侵害できても，refresh 期間中に侵害できるのは $d$ 人までに限られる．
+% \begin{definition}[有効な復元箱]
+% \label{def:good-box}
+% $f$個のシェア$\mathsf{sh}=(\mathsf{sh}_1,\allowbreak\dots,\mathsf{sh}_f)$を埋め込んだ復元箱$R$が，一様な秘密と一様な相関文字列から$\mathsf{Share}$で生成した$t-f$個のシェア$\mathsf{sh}'=(\mathsf{sh}'_1,\dots,\mathsf{sh}'_{t-f})$を入力したとき，確率$\epsilon$以上で$\mathsf{Rec}(\mathsf{sh},\mathsf{sh}')$を出力するならば，$R$は$\epsilon$-有効であるという（BPR24のDef.~7）．
+% ここで確率は$\mathsf{sh}'$の生成と$R$の乱数についてとる．
+% \end{definition}
 
-% %------------------------------------------------------------
-% \subsubsection{定義についての補足}
+% \begin{definition}[追跡可能性]
+% \label{def:trace}
+% 各エポックで$|C^{(e)}|\le t-1$とし，秘密$s^*$を$\mathbb{F}_p$から一様に選ぶ．
+% $\mathcal{A}$は$\mathsf{View}_{\mathcal{A}}$を用いて，$I:=C^{(e^*)}$のエポック$e^*$のシェアを埋め込んだ復元箱$R$を作る．
+% $R$が$\epsilon$-有効であり，かつ$\mathsf{Trace}^R(\mathsf{tk}^{(e^*)},1^{1/\epsilon})$が$I'=I$と$\mathsf{Verify}(\mathsf{vk}^{(e^*)},I',\pi)=1$をともに満たす$(I',\pi)$を出力しない確率を$p_{\mathcal{A}}$とする．
+% 任意のPPT敵対者$\mathcal{A}$について$\bigl|p_{\mathcal{A}}-1/p\bigr|$が$\lambda$について無視できるとき，PTSSは追跡可能性をもつという（BPR24のDef.~8の拡張）．
+% \end{definition}
+% % 
+% % \paragraph{追跡可能性．}
+% % BPR24 の追跡可能性は，裏切り者が作った有効な復元箱から裏切り者を特定できることを要求する．
+% % ここで復元箱が有効であるとは，ランダムに選択した秘密と相関文字列を $\mathsf{Share}$ に入力し生成した新たなシェアを，復元箱に入力として与えたとき，高い確率で正しく復元することをいう（Def.~7, 8）．
+% % しかし mobile な敵対者は，過去のエポックで正直な参加者の評価点やその像(F(x))を知りうる．
+% % そのような $\mathcal{A}$ は，正直な参加者の本物のシェアにだけ応答し，追跡者が作る新しいシェアには応答しない復元箱を作れる．
+% % この箱は売り物としては役に立つが有効な箱ではないため，BPR24 の定義をエポックごとに適用するだけでは追跡の対象から外れてしまう．
+% % そこで，正直な参加者の現在のシェアが新しいシェアと区別できないという条件を加える．
+% % 
+% % \begin{definition}[追跡可能性]
+% % \label{def:trace}
+% % PTSS が次の2条件を満たすとき，追跡可能性をもつという．
+% % \begin{enumerate}
+% %   \item \textbf{エポック内の追跡．}
+% %         $\mathcal{A}$ はエポック $e^*$ まで参加者を腐敗させ（各エポックで $|C^{(e)}|\le t-1$），$I:=C^{(e^*)}$ のエポック $e^*$ のシェアから復元箱 $R$ を作る．
+% %         この $R$ に対して，エポック $e^*$ の $\mathsf{tk}^{(e^*)}$，$\mathsf{vk}^{(e^*)}$ を用いて BPR24 の Def.~8（自明な分割，$\delta=\epsilon$）が成り立つ．
+% %   \item \textbf{シェアの識別不能性．}
+% %         $\mathcal{A}$ は上と同様にエポック $e^*$ まで参加者を腐敗させたのち，$|H|=t-|I|$ を満たす $H\subseteq N\setminus I$ を選ぶ．
+% %         $b\xleftarrow{\$}\{0,1\}$ とし，$b=0$ ならば $H$ の参加者のエポック $e^*$ のシェアを，$b=1$ ならばランダムな秘密と相関文字列から $\mathsf{Share}$ で生成した $|H|$ 個の新しいシェアを，順序をランダムにして $\mathcal{A}$ に与える．
+% %         $\mathcal{A}$ の出力を $b'$ として，任意の PPT 敵対者 $\mathcal{A}$ について
+% %         \[
+% %           \mathsf{Adv}^{\mathrm{shind}}_{\mathcal{A}}(\lambda):=\Bigl|\Pr[b'=b]-\tfrac12\Bigr|
+% %         \]
+% %         が $\lambda$ について無視できる．
+% % \end{enumerate}
+% % \end{definition}
+% % 
+% % 2つ目の条件が成り立てば，本物のシェアに対して正しく復元する箱は，新しいシェアに対しても無視できる差を除いて同じ確率で正しく復元する．
+% % したがってそのような箱は有効な箱であり，1つ目の条件により追跡される．
+% % 
+% % \paragraph{補足．}
+% なお，このとき$\mathsf{Trace}$と$\mathsf{Verify}$は現エポックの鍵だけを用いることに注意されたい．
+% 過去のエポックで$P_{i^*}$を腐敗させた$\mathcal{A}$はそのエポックの証拠（評価点）を知っているため，過去の検証鍵に対して不当な帰責を防ぐことは原理的にできないからである．
+% また，定義~\ref{def:good-box}で試験に用いるシェアを一様な秘密と相関文字列から生成するのは，$\mathsf{Refresh}$後の相関文字列が誰にも知られないためである．
+% % さらに $e^*=0$ のとき，各要件は BPR24 の対応する定義に一致する．
 
-% \paragraph{現エポックの検証鍵に限る理由．}
-% $\mathsf{Verify}$ が受け付けるのは現エポックの検証鍵に対する証拠だけとした．
-% 過去のエポック $e$ に $P_{i^*}$ を侵害した $\mathcal{A}$ は，そのエポックでの証拠を知っているため，過去の検証鍵に対して濡れ衣を防ぐことは原理的にできないからである．
-% この制限は，侵害された参加者が後から回復する mobile な敵対者を扱う以上避けられない．
+% % \subsubsection{エポックをまたぐ実行}
+% % \label{sec:exec}
 
-% \paragraph{BPR24 の定義との関係．}
-% $e^*=0$ のとき，すなわち $\mathsf{Refresh}$ を一度も実行しないとき，秘匿性と追跡者に対する秘匿性は BPR24 の Def.~2，Def.~3 に，非帰責性は Def.~6 に対応する．
-% 追跡可能性の1つ目の条件は BPR24 の Def.~8（自明な分割の場合）に対応し，2つ目の条件は $\mathsf{Refresh}$ によって新たに必要になったものである．
+% % 以下の安全性定義は，いずれも挑戦者と敵対者 $\mathcal{A}$ の間の実験として与える．
+% % 挑戦者は方式を正しく実行する主体であり，ディーラー，正直な参加者，および正直な追跡者・検証者の役割をまとめて担う．
+% % どの実験でも，$\mathcal{A}$ がエポックをまたいで参加者を侵害していく部分は共通であるため，これを図~\ref{fig:exec} の手続き $\mathsf{Exec}$ としてまとめておく．
+
+% % 手続き $\mathsf{Exec}$ は，\ref{sec:model} 節の敵対者モデルをそのまま書き下したものである．
+% % 各エポックで $\mathcal{A}$ は侵害する集合 $C^{(e)}$ を選び，その参加者が保持するシェアを得る．
+% % refresh 期間中に侵害した参加者 $i\in B^{(e)}$ については，その参加者が refresh 期間中に保持した値，すなわち入力したシェア，用いた乱数，受信したメッセージ，得られた新しいシェアをすべて得る．
+% % これを $P_i$ のビューとよび，$\mathsf{view}_i^{(e)}$ と書く．
+% % 実験ごとに異なるのは，侵害する集合に課す条件 $\mathsf{Cond}$ と，追加で $\mathcal{A}$ に渡す鍵の集合 $\mathsf{leak}\subseteq\{\mathsf{tk},\mathsf{vk}\}$ の2点だけである．
+
+% % \begin{figure}[t]
+% % \centering
+% % \fbox{\begin{minipage}{0.95\linewidth}
+% % \small
+% % $\mathsf{Exec}^{\mathcal{A}}_{\mathsf{Cond},\mathsf{leak}}(e^*,\mathsf{st})$\\[2pt]
+% % 前提：$\mathsf{Share}$ が実行済みであり，$P_i$ は $\mathsf{sh}_i^{(0)}$ を，追跡者は $\mathsf{tk}^{(0)}$ を，検証者は $\mathsf{vk}^{(0)}$ を保持している．
+% % \begin{enumerate}
+% %   \setlength{\itemsep}{0pt}
+% %   \item $e=0,1,\dots,e^*$ について次を順に行う．
+% %   \begin{enumerate}
+% %     \item $(C^{(e)},\mathsf{st})\leftarrow\mathcal{A}(\mathsf{st})$．
+% %           ただし $C^{(e)}$ は $\mathsf{Cond}$ を満たし，$e\ge1$ ならば $B^{(e-1)}\subseteq C^{(e)}$ を満たす．
+% %     \item $\mathcal{A}$ に $\{\mathsf{sh}_i^{(e)}\}_{i\in C^{(e)}}$ を渡す．
+% %           $\mathsf{tk}\in\mathsf{leak}$ ならば $\mathsf{tk}^{(e)}$ を，$\mathsf{vk}\in\mathsf{leak}$ ならば $\mathsf{vk}^{(e)}$ も渡す．
+% %     \item $e<e^*$ ならば，$(B^{(e)},\mathsf{st})\leftarrow\mathcal{A}(\mathsf{st})$ とする．
+% %           ただし $B^{(e)}\subseteq C^{(e)}$ かつ $|B^{(e)}|\le d$ である．
+% %           $\mathsf{Refresh}$ を実行し，$\mathcal{A}$ に $\{\mathsf{view}_i^{(e)}\}_{i\in B^{(e)}}$ を渡す．
+% %           $\mathsf{Refresh}$ が $\bot$ を出力した場合は，その実行のビューも渡したうえで，新しい乱数で $\mathsf{Refresh}$ をやり直す．
+% %   \end{enumerate}
+% %   \item $\mathsf{st}$ を出力する．
+% % \end{enumerate}
+% % \end{minipage}}
+% % \caption{エポックをまたぐ実行．$\mathcal{A}$ は条件を満たすように集合を選ぶものとする．}
+% % \label{fig:exec}
+% % \end{figure}
+
+% % %------------------------------------------------------------
+% % \subsubsection{正当性}
+
+% % 正当性は，何回 $\mathsf{Refresh}$ を実行した後でも，同じエポックのシェアが $t$ 個あれば秘密を復元できることを要求する．
+
+% % \begin{definition}[正当性]
+% % \label{def:correctness}
+% % 任意の $\lambda$，秘密 $s$，$0<t\le n$，相関文字列 $\rho$，エポック $e\ge0$，および $|J|=t$ を満たす任意の $J=\{i_1,\dots,i_t\}\subseteq N$ について，
+% % $\mathsf{Share}(1^\lambda,s,n,t,\rho)$ ののち $\mathsf{Refresh}$ を正しく $e$ 回実行し，いずれの実行も $\bot$ を出力しなかったとき，
+% % \[
+% %   \Pr\bigl[\mathsf{Rec}(\mathsf{sh}_{i_1}^{(e)},\dots,\mathsf{sh}_{i_t}^{(e)})=s\bigr]\ \ge\ 1-\epsilon(\lambda)
+% % \]
+% % が成り立つならば，方式は $\epsilon$-正当であるという．
+% % \end{definition}
+
+% % $\mathsf{Refresh}$ が $\bot$ を出力する確率は，正当性とは別に \ref{sec:analysis} 節で評価する．
+
+% % %------------------------------------------------------------
+% % \subsubsection{秘匿性}
+
+% % 秘匿性は，$\mathcal{A}$ が全エポックを通じて得た情報からは，秘密について何も分からないことを要求する．
+% % $\mathcal{A}$ は各エポックでしきい値未満の参加者を侵害でき，refresh 期間中に侵害した参加者のビューも得る．
+% % 追跡者に対する秘匿性では，これに加えて全エポックの追跡鍵も $\mathcal{A}$ に渡す．
+% % いずれも，$\mathcal{A}$ が2つの秘密 $s_0,s_1$ のどちらが分散されたかを当てられないこととして定める（図~\ref{fig:sec}）．
+
+% % \begin{figure}[t]
+% % \centering
+% % \fbox{\begin{minipage}{0.95\linewidth}
+% % \small
+% % $\mathsf{ExpSec}^{\mathcal{A}}_{\mathsf{leak}}(\lambda)$
+% % \begin{enumerate}
+% %   \setlength{\itemsep}{0pt}
+% %   \item $(n,t,e^*,s_0,s_1,\mathsf{st})\leftarrow\mathcal{A}(1^\lambda)$
+% %   \item $b\xleftarrow{\$}\{0,1\}$，\ $\rho\xleftarrow{\$}\{0,1\}^\kappa$
+% %   \item 各 $i\in N$ について $(\mathsf{sh}_i^{(0)},\mathsf{tk}_i^{(0)},\mathsf{vk}_i^{(0)})\leftarrow\mathsf{Share}(1^\lambda,s_b,n,t,\rho)$
+% %   \item $\mathsf{st}\leftarrow\mathsf{Exec}^{\mathcal{A}}_{\mathsf{Cond},\mathsf{leak}}(e^*,\mathsf{st})$．
+% %         ただし $\mathsf{Cond}$：すべての $e$ で $|C^{(e)}|\le t-1$
+% %   \item $b'\leftarrow\mathcal{A}(\mathsf{st})$．$b'=b$ ならば $1$ を，そうでなければ $0$ を出力する
+% % \end{enumerate}
+% % \end{minipage}}
+% % \caption{秘匿性の実験．}
+% % \label{fig:sec}
+% % \end{figure}
+
+% % \begin{definition}[秘匿性，追跡者に対する秘匿性]
+% % \label{def:secrecy}
+% % 計算能力に制限のない任意の敵対者 $\mathcal{A}$ について
+% % \[
+% %   \Bigl|\Pr\bigl[\mathsf{ExpSec}^{\mathcal{A}}_{\emptyset}(\lambda)=1\bigr]-\tfrac12\Bigr|\ \le\ \epsilon(\lambda)
+% % \]
+% % が成り立つならば，方式は $\epsilon$-秘匿性をもつという．
+% % $\mathsf{leak}=\{\mathsf{tk}\}$ としても同じ不等式が成り立つならば，方式は $\epsilon$-追跡者に対する秘匿性をもつという．
+% % \end{definition}
+
+% % %------------------------------------------------------------
+% % \subsubsection{追跡可能性}
+
+% % 追跡可能性は，裏切り者が作った復元箱から，裏切り者を特定できることを要求する．
+% % 復元箱はあるエポックのシェアから作られ，次のエポックのシェアに対しては役に立たないので，追跡は箱が作られたエポックの中で，そのエポックの追跡鍵を用いて行う．
+
+% % 追跡の対象とする復元箱は，次の意味で良い箱とする．
+% % $\mathsf{sh}\xleftarrow{\$}\mathsf{SH}_{\lambda,n,t}$ で，$\rho\xleftarrow{\$}\{0,1\}^\kappa$ と秘密 $s\xleftarrow{\$}\mathsf{SCRT}_\lambda$ を選んで $\mathsf{Share}(1^\lambda,s,n,t,\rho)$ を実行し，その出力のシェアを1つ得ることを表す．
+% % $f$ 個のシェア $\mathsf{sh}=(\mathsf{sh}_1,\dots,\mathsf{sh}_f)$ に対して，復元箱 $R$ が
+% % \[
+% %   \Pr\bigl[R(\mathsf{sh}')=\mathsf{Rec}(\mathsf{sh},\mathsf{sh}')\bigr]\ \ge\ \epsilon
+% % \]
+% % を満たすとき，$R$ は $(\mathsf{sh},\epsilon)$-良いという．
+% % ここで $\mathsf{sh}'=(\mathsf{sh}'_1,\dots,\mathsf{sh}'_{t-f})$ であり，確率は $\mathsf{sh}'_j\xleftarrow{\$}\mathsf{SH}_{\lambda,n,t}$ と $R$ の乱数についてとる．
+% % これは BPR24 の universally good に相当する．
+
+% % ただし，良い箱が追跡できることだけでは，mobile な敵対者に対しては不十分である．
+% % 過去のエポックで正直な参加者の評価点やその像を知った $\mathcal{A}$ は，正直な参加者の本物のシェアにだけ応答し，追跡者が作る人工的なシェアには応答しない箱を作りうる．
+% % このような箱は売り物としては役に立つが，上の意味では良い箱ではないため，追跡の対象から外れてしまう．
+% % そこで追跡可能性には，正直な参加者の現在のシェアが，$\mathcal{A}$ から見て $\mathsf{SH}_{\lambda,n,t}$ から新たに選んだシェアと区別できないという条件を加える（図~\ref{fig:trace}）．
+
+% % \begin{figure}[t]
+% % \centering
+% % \fbox{\begin{minipage}{0.95\linewidth}
+% % \small
+% % $\mathsf{ExpTrace}^{\mathcal{A}}_{\epsilon}(\lambda)$
+% % \begin{enumerate}
+% %   \setlength{\itemsep}{0pt}
+% %   \item $(n,t,e^*,\mathsf{st})\leftarrow\mathcal{A}(1^\lambda)$
+% %   \item $s^*\xleftarrow{\$}\mathsf{SCRT}_\lambda$，\ $\rho\xleftarrow{\$}\{0,1\}^\kappa$
+% %   \item 各 $i\in N$ について $(\mathsf{sh}_i^{(0)},\mathsf{tk}_i^{(0)},\mathsf{vk}_i^{(0)})\leftarrow\mathsf{Share}(1^\lambda,s^*,n,t,\rho)$
+% %   \item $\mathsf{st}\leftarrow\mathsf{Exec}^{\mathcal{A}}_{\mathsf{Cond},\emptyset}(e^*,\mathsf{st})$．
+% %         ただし $\mathsf{Cond}$：すべての $e$ で $|C^{(e)}|\le t-1$，かつ $C^{(e^*)}\neq\emptyset$
+% %   \item $I:=C^{(e^*)}$，\ $f:=|I|$，\ $\mathsf{sh}:=(\mathsf{sh}_i^{(e^*)})_{i\in I}$
+% %   \item $R\leftarrow\mathcal{A}(\mathsf{st})$
+% %   \item $R$ が $(\mathsf{sh},\epsilon)$-良くなければ $0$ を出力する
+% %   \item $(I',\pi)\leftarrow\mathsf{Trace}^{R}(\mathsf{tk}^{(e^*)},1^{1/\epsilon})$
+% %   \item $I'=I$ かつ $\mathsf{Verify}(\mathsf{vk}^{(e^*)},I',\pi)=1$ ならば $0$ を，そうでなければ $1$ を出力する
+% % \end{enumerate}
+% % \medskip
+% % $\mathsf{ExpShInd}^{\mathcal{A}}(\lambda)$
+% % \begin{enumerate}
+% %   \setlength{\itemsep}{0pt}
+% %   \item $\mathsf{ExpTrace}$ の手順 1〜5 を実行する
+% %   \item $(H,\mathsf{st})\leftarrow\mathcal{A}(\mathsf{st})$．ただし $H\subseteq N\setminus I$，$|H|=t-f$
+% %   \item $b\xleftarrow{\$}\{0,1\}$．$j\in H$ について，$b=0$ ならば $z_j:=\mathsf{sh}_j^{(e^*)}$，$b=1$ ならば $z_j\xleftarrow{\$}\mathsf{SH}_{\lambda,n,t}$
+% %   \item $b'\leftarrow\mathcal{A}(\mathsf{st},\{z_j\}_{j\in H})$（$z_j$ はランダムな順序で渡す）．$b'=b$ ならば $1$ を，そうでなければ $0$ を出力する
+% % \end{enumerate}
+% % \end{minipage}}
+% % \caption{追跡可能性の実験．}
+% % \label{fig:trace}
+% % \end{figure}
+
+% % \begin{definition}[追跡可能性]
+% % \label{def:trace}
+% % 任意の PPT 敵対者 $\mathcal{A}$ について，次の2つがともに $\lambda$ について無視できるならば，方式は追跡可能性をもつという．
+% % \begin{gather*}
+% %   \Bigl|\Pr\bigl[\mathsf{ExpTrace}^{\mathcal{A}}_{\epsilon}(\lambda)=1\bigr]-\tfrac{1}{|\mathsf{SCRT}_\lambda|}\Bigr|,\\
+% %   \Bigl|\Pr\bigl[\mathsf{ExpShInd}^{\mathcal{A}}(\lambda)=1\bigr]-\tfrac12\Bigr|
+% % \end{gather*}
+% % \end{definition}
+
+% % 1つ目は，箱が作られたエポックの追跡鍵で良い箱を追跡できることを表す．
+% % $1/|\mathsf{SCRT}_\lambda|$ を差し引くのは，シェアを使わずに当て推量で秘密を出力する箱を除くためである．
+% % 2つ目は，正直な参加者の本物のシェアにだけ応答する箱を作れないことを表す．
+% % 実際，2つ目が成り立てば，本物のシェアに対して確率 $\epsilon$ 以上で秘密を出力する箱は，無視できる差を除いて $(\mathsf{sh},\epsilon)$-良い箱でもあり，1つ目により追跡される．
+
+% % %------------------------------------------------------------
+% % \subsubsection{非帰責性}
+
+% % 非帰責性は，正直な参加者にぬれぎぬを着せられないことを要求する．
+% % ここでは追跡者も $\mathcal{A}$ に侵害されており，$\mathcal{A}$ は全エポックの追跡鍵と検証鍵を得る．
+% % また，標的とする参加者 $P_{i^*}$ 以外は，各エポックで何人でも侵害できる．
+% % それでも $\mathcal{A}$ は，現エポックの検証鍵のもとで $P_{i^*}$ の裏切りを示す証拠を作れないことを要求する（図~\ref{fig:ni}）．
+
+% % \begin{figure}[t]
+% % \centering
+% % \fbox{\begin{minipage}{0.95\linewidth}
+% % \small
+% % $\mathsf{ExpNI}^{\mathcal{A}}(\lambda)$
+% % \begin{enumerate}
+% %   \setlength{\itemsep}{0pt}
+% %   \item $(n,t,i^*,e^*,s,\mathsf{st})\leftarrow\mathcal{A}(1^\lambda)$
+% %   \item $\rho\xleftarrow{\$}\{0,1\}^\kappa$
+% %   \item 各 $i\in N$ について $(\mathsf{sh}_i^{(0)},\mathsf{tk}_i^{(0)},\mathsf{vk}_i^{(0)})\leftarrow\mathsf{Share}(1^\lambda,s,n,t,\rho)$
+% %   \item $\mathsf{st}\leftarrow\mathsf{Exec}^{\mathcal{A}}_{\mathsf{Cond},\{\mathsf{tk},\mathsf{vk}\}}(e^*,\mathsf{st})$．
+% %         ただし $\mathsf{Cond}$：$i^*\notin C^{(e^*)}$
+% %   \item $(I^*,\pi)\leftarrow\mathcal{A}(\mathsf{st})$
+% %   \item $i^*\in I^*$ かつ $\mathsf{Verify}(\mathsf{vk}^{(e^*)},I^*,\pi)=1$ ならば $1$ を，そうでなければ $0$ を出力する
+% % \end{enumerate}
+% % \end{minipage}}
+% % \caption{非帰責性の実験．}
+% % \label{fig:ni}
+% % \end{figure}
+
+% % \begin{definition}[非帰責性]
+% % \label{def:ni}
+% % 任意の PPT 敵対者 $\mathcal{A}$ について $\Pr\bigl[\mathsf{ExpNI}^{\mathcal{A}}(\lambda)=1\bigr]$ が $\lambda$ について無視できるならば，方式は非帰責性をもつという．
+% % \end{definition}
+
+% % $B^{(e)}\subseteq C^{(e)}\cap C^{(e+1)}$ であるから，$P_{i^*}$ はエポック $e^*$ の前後の refresh 期間にも侵害されない．
+% % また，通常期間には $P_{i^*}$ 以外の全員を侵害できても，refresh 期間中に侵害できるのは $d$ 人までに限られる．
+
+% % %------------------------------------------------------------
+% % \subsubsection{定義についての補足}
+
+% % \paragraph{現エポックの検証鍵に限る理由．}
+% % $\mathsf{Verify}$ が受け付けるのは現エポックの検証鍵に対する証拠だけとした．
+% % 過去のエポック $e$ に $P_{i^*}$ を侵害した $\mathcal{A}$ は，そのエポックでの証拠を知っているため，過去の検証鍵に対してぬれぎぬを防ぐことは原理的にできないからである．
+% % この制限は，侵害された参加者が後から回復する mobile な敵対者を扱う以上避けられない．
+
+% % \paragraph{BPR24 の定義との関係．}
+% % $e^*=0$ のとき，すなわち $\mathsf{Refresh}$ を一度も実行しないとき，秘匿性と追跡者に対する秘匿性は BPR24 の Def.~2，Def.~3 に，非帰責性は Def.~6 に対応する．
+% % 追跡可能性の1つ目の条件は BPR24 の Def.~8（自明な分割の場合）に対応し，2つ目の条件は $\mathsf{Refresh}$ によって新たに必要になったものである．
 
 

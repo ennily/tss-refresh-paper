@@ -11,6 +11,13 @@
 \newcommand{\identity}{\mathit{identity}}
 \newcommand{\isequal}{\stackrel{?}{=}}
 \newcommand{\Refresh}{\ensuremath{\mathsf{Refresh}}}
+% 定義・補題・定理：本文は直立（英字が斜体にならない），見出しは太字，名前は全角の括弧で囲む
+\newtheoremstyle{jthm}{\topsep}{\topsep}{\normalfont}{}{\bfseries}{}{1em}%
+  {\thmname{#1}\thmnumber{ #2}\thmnote{（#3）}}
+\theoremstyle{jthm}
 \newtheorem{definition}{定義}
 \newtheorem{lemma}{補題}
 \newtheorem{theorem}{定理}
+
+% 証明の終わりの□：行末に置き，入りきらないときだけ次の行の右端に送る
+\newcommand{\qedbox}{{\unskip\nobreak\hfil\penalty50\hskip1em\hbox{}\nobreak\hfil$\square$\parfillskip=0pt\finalhyphendemerits=0\par}}

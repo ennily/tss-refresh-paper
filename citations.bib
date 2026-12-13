@@ -1,7 +1,14 @@
+% 書誌情報の出典：暗号系は CryptoBib（https://cryptobib.di.ens.fr/），その他は Crossref（DOI）で確認．
+% 書式は IEEE 方式（IEEEtran.bst）．IEEEtran.bst は題目の大文字・小文字を変えないため，
+% 題目は先頭の単語と固有名詞・略語以外を小文字で書く．
+% 論文誌名の略記は JabRef の略記表，会議名の略記は IEEE Reference Style Guide の略語に従う．
+
+% ---------------- 秘密分散 ----------------
+
 @article{Sha79,
   author    = {Adi Shamir},
-  title     = {How to Share a Secret},
-  journal   = {Communications of the ACM},
+  title     = {How to share a secret},
+  journal   = {Commun. {ACM}},
   volume    = {22},
   number    = {11},
   pages     = {612--613},
@@ -9,37 +16,134 @@
   doi       = {10.1145/359168.359176}
 }
 
+% ---------------- 秘密分散による鍵管理の事例（Web） ----------------
+
+@misc{IANAKSK,
+  author       = {{Root Zone KSK Operator Policy Management Authority}},
+  title        = {{DNSSEC} practice statement for the root zone {KSK} operator, 9th edition},
+  howpublished = {Public Technical Identifiers (PTI)},
+  year         = {2026},
+  note         = {{Accessed}: Dec. 14, 2026},
+  url          = {https://www.iana.org/dnssec/procedures/ksk-operator/ksk-dps-20261007.html}
+}
+
+@misc{Vault,
+  author       = {{HashiCorp}},
+  title        = {{Seal/Unseal}},
+  howpublished = {Vault Documentation},
+  note         = {{Accessed}: Dec. 14, 2026},
+  url          = {https://developer.hashicorp.com/vault/docs/concepts/seal}
+}
+
+% ---------------- シェアの保管を外部に委ねる応用 ----------------
+
+@article{Erinle24,
+  author    = {Yimika Erinle and Yathin Kethepalli and Yebo Feng and Jiahua Xu},
+  title     = {{SoK}: Design, vulnerabilities, and security measures of cryptocurrency wallets},
+  journal   = {Comput. Networks},
+  volume    = {273},
+  pages     = {111691},
+  year      = {2025},
+  doi       = {10.1016/j.comnet.2025.111691}
+}
+
+@inproceedings{BPR24TT,
+  author    = {Dan Boneh and Aditi Partap and Lior Rotem},
+  title     = {Accountability for misbehavior in threshold decryption via threshold traitor tracing},
+  booktitle = {Adv. Cryptol. -- {CRYPTO} 2024, Part~{VII}},
+  series    = {Lect. Notes Comput. Sci.},
+  volume    = {14926},
+  pages     = {317--351},
+  year      = {2024},
+  doi       = {10.1007/978-3-031-68394-7_11}
+}
+
+% ---------------- 追跡可能秘密分散 ----------------
+
 @inproceedings{GSS21,
   author    = {Vipul Goyal and Yifan Song and Akshayaram Srinivasan},
-  title     = {Traceable Secret Sharing and Applications},
-  booktitle = {Advances in Cryptology -- CRYPTO 2021},
-  series    = {Lecture Notes in Computer Science},
+  title     = {Traceable secret sharing and applications},
+  booktitle = {Adv. Cryptol. -- {CRYPTO} 2021, Part~{III}},
+  series    = {Lect. Notes Comput. Sci.},
+  volume    = {12827},
   pages     = {718--747},
-  publisher = {Springer},
   year      = {2021},
   doi       = {10.1007/978-3-030-84252-9_24}
 }
 
 @inproceedings{BPR24,
   author    = {Dan Boneh and Aditi Partap and Lior Rotem},
-  title     = {Traceable Secret Sharing: Strong Security and Efficient Constructions},
-  booktitle = {Advances in Cryptology -- CRYPTO 2024},
-  series    = {Lecture Notes in Computer Science},
+  title     = {Traceable secret sharing: Strong security and efficient constructions},
+  booktitle = {Adv. Cryptol. -- {CRYPTO} 2024, Part~{V}},
+  series    = {Lect. Notes Comput. Sci.},
+  volume    = {14924},
   pages     = {221--256},
-  publisher = {Springer},
   year      = {2024},
   doi       = {10.1007/978-3-031-68388-6_9}
 }
 
+% ---------------- mobile adversary・Refresh ----------------
+
 @inproceedings{OY91,
   author    = {Rafail Ostrovsky and Moti Yung},
-  title     = {How to Withstand Mobile Virus Attacks (Extended Abstract)},
-  booktitle = {Proceedings of the 10th Annual ACM Symposium on Principles of Distributed Computing (PODC 1991)},
+  title     = {How to withstand mobile virus attacks (extended abstract)},
+  booktitle = {Proc. 10th Annu. {ACM} Symp. Princ. Distrib. Comput. ({PODC})},
   pages     = {51--59},
-  publisher = {ACM},
   year      = {1991},
   doi       = {10.1145/112600.112605}
 }
+
+@inproceedings{HJKY95,
+  author    = {Amir Herzberg and Stanis{\l}aw Jarecki and Hugo Krawczyk and Moti Yung},
+  title     = {Proactive secret sharing or: How to cope with perpetual leakage},
+  booktitle = {Adv. Cryptol. -- {CRYPTO} '95},
+  series    = {Lect. Notes Comput. Sci.},
+  volume    = {963},
+  pages     = {339--352},
+  year      = {1995},
+  doi       = {10.1007/3-540-44750-4_27}
+}
+
+@techreport{DJ97,
+  author      = {Yvo Desmedt and Sushil Jajodia},
+  title       = {Redistributing secret shares to new access structures and its applications},
+  institution = {George Mason University},
+  number      = {ISSE-TR-97-01},
+  year        = {1997}
+}
+
+% ---------------- 秘密計算 ----------------
+
+@inproceedings{BGW88,
+  author    = {Michael {Ben-Or} and Shafi Goldwasser and Avi Wigderson},
+  title     = {Completeness theorems for non-cryptographic fault-tolerant distributed computation (extended abstract)},
+  booktitle = {Proc. 20th Annu. {ACM} Symp. Theory Comput. ({STOC})},
+  pages     = {1--10},
+  year      = {1988},
+  doi       = {10.1145/62212.62213}
+}
+
+@inproceedings{BIB89,
+  author    = {Judit Bar-Ilan and Donald Beaver},
+  title     = {Non-cryptographic fault-tolerant computing in constant number of rounds of interaction},
+  booktitle = {Proc. 8th Annu. {ACM} Symp. Princ. Distrib. Comput. ({PODC})},
+  pages     = {201--209},
+  year      = {1989},
+  doi       = {10.1145/72981.72995}
+}
+
+@inproceedings{DN07,
+  author    = {Ivan Damg{\aa}rd and Jesper Buus Nielsen},
+  title     = {Scalable and unconditionally secure multiparty computation},
+  booktitle = {Adv. Cryptol. -- {CRYPTO} 2007},
+  series    = {Lect. Notes Comput. Sci.},
+  volume    = {4622},
+  pages     = {572--590},
+  year      = {2007},
+  doi       = {10.1007/978-3-540-74143-5_32}
+}
+
+% ---------------- その他（現在は本文で未引用） ----------------
 
 @book{Gol01,
   author    = {Oded Goldreich},
@@ -47,96 +151,4 @@
   publisher = {Cambridge University Press},
   year      = {2001},
   doi       = {10.1017/CBO9780511546891}
-}
-
-@inproceedings{BGW88,
-  author    = {Michael Ben-Or and Shafi Goldwasser and Avi Wigderson},
-  title     = {Completeness Theorems for Non-Cryptographic Fault-Tolerant Distributed Computation (Extended Abstract)},
-  booktitle = {Proceedings of the 20th Annual ACM Symposium on Theory of Computing (STOC 1988)},
-  pages     = {1--10},
-  publisher = {ACM},
-  year      = {1988},
-  doi       = {10.1145/62212.62213}
-}
-
-@inproceedings{CCD88,
-  author    = {David Chaum and Claude Cr{\'e}peau and Ivan Damg{\aa}rd},
-  title     = {Multiparty Unconditionally Secure Protocols (Extended Abstract)},
-  booktitle = {Proceedings of the 20th Annual ACM Symposium on Theory of Computing (STOC 1988)},
-  pages     = {11--19},
-  publisher = {ACM},
-  year      = {1988},
-  doi       = {10.1145/62212.62214}
-}
-
-@inproceedings{BIB89,
-  author    = {Judit Bar-Ilan and Donald Beaver},
-  title     = {Non-Cryptographic Fault-Tolerant Computing in Constant Number of Rounds of Interaction},
-  booktitle = {Proceedings of the 8th Annual ACM Symposium on Principles of Distributed Computing (PODC 1989)},
-  pages     = {201--209},
-  publisher = {ACM},
-  year      = {1989},
-  doi       = {10.1145/72981.72995}
-}
-
-@inproceedings{DN07,
-  author    = {Ivan Damg{\aa}rd and Jesper Buus Nielsen},
-  title     = {Scalable and Unconditionally Secure Multiparty Computation},
-  booktitle = {Advances in Cryptology -- CRYPTO 2007},
-  series    = {Lecture Notes in Computer Science},
-  volume    = {4622},
-  pages     = {572--590},
-  publisher = {Springer},
-  year      = {2007},
-  doi       = {10.1007/978-3-540-74143-5_32}
-}
-
-@inproceedings{HJKY95,
-  author    = {Amir Herzberg and Stanis{\l}aw Jarecki and Hugo Krawczyk and Moti Yung},
-  title     = {Proactive Secret Sharing Or: How to Cope With Perpetual Leakage},
-  booktitle = {Advances in Cryptology -- CRYPTO '95},
-  series    = {Lecture Notes in Computer Science},
-  volume    = {963},
-  pages     = {339--352},
-  publisher = {Springer},
-  year      = {1995},
-  doi       = {10.1007/3-540-44750-4_27}
-}
-
-@techreport{DJ97,
-  author      = {Yvo Desmedt and Sushil Jajodia},
-  title       = {Redistributing Secret Shares to New Access Structures and Its Applications},
-  institution = {George Mason University},
-  number      = {ISSE-TR-97-01},
-  year        = {1997}
-}
-
-@misc{IANAKSK,
-  key          = {IANA},
-  author       = {{Root Zone KSK Operator Policy Management Authority}},
-  title        = {{DNSSEC} Practice Statement for the Root Zone {KSK} Operator, 9th Edition},
-  howpublished = {Public Technical Identifiers (PTI), https://www.iana.org/dnssec/procedures/ksk-operator/ksk-dps-20261007.html},
-  year         = {2026}
-}
-
-@article{Erinle24,
-  author  = {Yimika Erinle and Yathin Kethepalli and Yebo Feng and Jiahua Xu},
-  title   = {{SoK}: Design, Vulnerabilities, and Security Measures of Cryptocurrency Wallets},
-  journal = {Computer Networks},
-  volume  = {273},
-  pages   = {111691},
-  year    = {2025},
-  doi     = {10.1016/j.comnet.2025.111691}
-}
-
-@inproceedings{BPR24TT,
-  author    = {Dan Boneh and Aditi Partap and Lior Rotem},
-  title     = {Accountability for Misbehavior in Threshold Decryption via Threshold Traitor Tracing},
-  booktitle = {Advances in Cryptology -- CRYPTO 2024},
-  series    = {Lecture Notes in Computer Science},
-  volume    = {14926},
-  pages     = {317--351},
-  publisher = {Springer},
-  year      = {2024},
-  doi       = {10.1007/978-3-031-68394-7_11}
 }

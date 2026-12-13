@@ -5,14 +5,16 @@
 %\documentclass{ujarticle} % for uplatex
 \usepackage{scis2027j}
 \usepackage{amsmath,amssymb}
+\usepackage{amsthm}  % 定義・補題・定理の本文を直立にし，見出しの括弧を全角にするため
 \usepackage{mdframed}
 % 2段組で数式が段からはみ出さないよう、改行位置の調整に余裕をもたせる
 \usepackage[dvipdfmx]{graphicx}
 \usepackage{otf}  % 図のキャプションの丸数字（\ajMaru）用
+\usepackage{url}  % 参考文献のURL（\url）用
 \setlength{\emergencystretch}{3em}
 
 \newcommand{\model}{{\bf PTSS}}
-\newcommand{\sys}{\textsf{TSSRefresh}}
+\newcommand{\sys}{\textrm{PTSSRefresh}}
 
 \input{commands}
 
@@ -60,13 +62,20 @@
 % そこで本稿では秘密計算を用いて，評価点を本人以外に非公開としたまま，評価点と評価値の双方を同時に更新するRefreshプロトコル$\mathsf{TSSRefresh}$を構成する．
 % さらに，提案方式が正当性に加え，秘匿性，追跡者に対する秘匿性，追跡可能性，および非帰責性のすべての安全性要件を満たすことを証明する．
 %
-追跡可能秘密分散（Traceable Secret Sharing，TSS）は，シェアを漏えいした裏切り者を後から特定し，その証拠を第三者が検証できる秘密分散である．
-% 既存のTSSは侵害対象が固定された敵対者のみを想定しているため，時間とともに侵害対象を移動させるmobile adversaryのもとでは，長期運用の中でしきい値以上のシェアが蓄積され，秘密を復元されてしまうおそれがある．
-既存のTSSは侵害対象が固定された敵対者のみを想定しており，時間とともに侵害対象を移動させるmobile adversaryのもとでは長期的な安全性を保証できない．
-本稿では，TSSにシェアの定期的な更新（Refresh）を組み込んだプロアクティブ追跡可能秘密分散（Proactive Traceable Secret Sharing，PTSS）を提案する．
-これを実現するにあたり，Bonehら（CRYPTO 2024）によるTSSではシェアの一部が追跡に用いられるため，従来のRefresh手法をそのまま適用すると追跡可能性が損なわれるという課題がある．
-本稿では秘密計算を用いて，追跡可能性を損なうことなくRefreshを実現するプロトコル\sys{}を提案する．
-さらに，提案方式が正当性，および秘匿性，追跡者秘匿性，追跡可能性，非帰責性のすべての安全性要件を満たすことを示す．
+% 追跡可能秘密分散（Traceable Secret Sharing，TSS）は，シェアを漏えいした参加者を後から特定し，その証拠を第三者が検証できる秘密分散である．
+% % 既存のTSSは侵害対象が固定された敵対者のみを想定しているため，時間とともに侵害対象を移動させるmobile adversaryのもとでは，長期運用の中でしきい値以上のシェアが蓄積され，秘密を復元されてしまうおそれがある．
+% 既存のTSSは侵害対象が固定された敵対者のみを想定しており，時間とともに侵害対象を移動させるmobile adversaryのもとでは長期的な安全性を保証できない．
+% 本稿では，TSSにシェアの定期的な更新（Refresh）を組み込んだプロアクティブ追跡可能秘密分散（Proactive Traceable Secret Sharing，PTSS）を提案する．
+% これを実現するにあたり，Bonehら（CRYPTO 2024）によるTSSではシェアの一部が追跡に用いられるため，従来のRefresh手法をそのまま適用すると追跡可能性が損なわれるという課題がある．
+% 本稿では秘密計算を用いて，追跡可能性を損なうことなくRefreshを実現するプロトコル\sys{}を提案する．
+% さらに，提案方式が正当性，および秘匿性，追跡者秘匿性，追跡可能性，非帰責性のすべての安全性要件を満たすことを示す．
+% %
+追跡可能秘密分散（Traceable Secret Sharing，TSS）は，シェアを漏えいした参加者を後から特定できる秘密分散である．
+既存のTSSは，侵害される参加者が運用期間全体を通じてしきい値未満であることを前提としており，運用が長期化してシェアの漏えいが蓄積すると，この前提が成り立たなくなる．
+本稿では，TSSにシェアの定期的な更新（Refresh）を組み込むことで，長期運用においても安全性を保つプロアクティブ追跡可能秘密分散（Proactive Traceable Secret Sharing，PTSS）を提案する．
+しかしPTSSの実現にあたっては，Bonehら（CRYPTO 2024）によるTSSではシェアの一部が追跡に用いられるため，従来のRefresh手法をそのまま適用すると追跡可能性が損なわれるという課題に直面する．
+そこで本稿では秘密計算を用いて，追跡可能性を損なうことなくRefreshを実現するプロトコル\sys{}を提案する．
+さらに，提案方式が正当性，および秘匿性，追跡者秘匿性，追跡可能性，非帰責性の安全性要件を満たすことを示す．
 }
 \keywords*{ %もし英文でキーワードを書く場合は，\keywordsとする．
   秘密分散，追跡可能性，mobile adversary
@@ -81,13 +90,14 @@
 \input{text/5_proof}
 \input{text/6_conclusion}
 
-% \section*{謝辞}
-% 本稿の執筆にあたり，文章の推敲に大規模言語モデル（Google社GeminiおよびAnthropic社Claude）を補助的に利用した．
+\section*{謝辞}
+本論文の執筆にあたり，生成AI（Anthropic社 Claude Opus 5.5，Google社 Gemini 4 Hydrogen）を文章の推敲および証明の記述の補助に用いた．
+出力はすべて著者が確認・修正したうえで用いており，本論文の内容に関する責任は著者が負う．
 
 
 
 \bibliography{citations}
-\bibliographystyle{plain}
+\bibliographystyle{IEEEtran}
 
 \end{document}
 

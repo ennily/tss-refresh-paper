@@ -1,8 +1,8 @@
 \section{Proactive Traceable Secret Sharing}
 \label{sec:definition}
 
-本節では，mobile adversaryのもとで安全性を保つTSSとして，プロアクティブ追跡可能秘密分散（PTSS）を定義する．
-PTSSは，従来のTSSがもつ追跡可能性や非帰責性を損なうことなく，mobile adversaryのもとでの秘匿性を実現する．
+本章では，Mobile Adversaryのもとで安全性を保つTSSとして，プロアクティブ追跡可能秘密分散（PTSS）を定義する．
+PTSSは，従来のTSSがもつ追跡可能性や非帰責性を損なうことなく，Mobile Adversaryのもとでの秘匿性を実現する．
 PTSSはこれを，シェアを更新するRefreshの機能をTSSに新たに組み込むことで実現する．
 その概要を図1に示す．
 
@@ -54,7 +54,7 @@ $\mathcal{A}$は各エポック$e$において，それまでに得た情報に�
 エポック$e$とエポック$e+1$の間のエポック境界で腐敗した参加者の集合を$B^{(e)} \subseteq N$とする．
 これらの参加者は更新前後のシェアを同時に保持しうるため，エポック$e$と$e+1$の双方において腐敗しているとみなす．
 すなわち，$B^{(e)} \subseteq C^{(e)} \cap C^{(e+1)}$かつ$|B^{(e)}| \le d$とする．
-ここで$d$は\ref{sec:construction}節で定める$\mathsf{Refresh}$のパラメータである．
+ここで$d$は\ref{sec:construction}章で定める$\mathsf{Refresh}$のパラメータである．
 
 ディーラーと検証者は常に正直であり，$\mathcal{A}$に腐敗させられることはない．
 追跡者と検証者は，それぞれ追跡鍵と検証鍵を公開せずに保持する．
@@ -215,16 +215,16 @@ $\mathsf{PTSS}=(\mathsf{Share},\mathsf{Refresh},\mathsf{Rec},\mathsf{Trace},\mat
   \item[$\mathsf{Rec}$：] $\mathsf{Rec}(\{\mathsf{sh}_{i_1}^{(e)},\dots,\mathsf{sh}_{i_t}^{(e)}\})\to s$は秘密を復元する機能である（図~\ref{fig:ptss}の\ajMaru{3}）．
         同じエポックのシェア$t$個を入力とし，秘密$s$を出力する．
         入力を集合で書くのは，$\mathsf{Rec}$がシェアの並び順によらないことを表すためである．
-  \item[$\mathsf{Trace}$：] $\mathsf{Trace}^R(\mathsf{tk}^{(e)},1^{1/\delta})\to(I,\pi)$は裏切り者を追跡する機能である（図~\ref{fig:ptss}の\ajMaru{4}）．
-        現エポックの追跡鍵$\mathsf{tk}^{(e)}$と誤差パラメータ$\delta$を入力とし，復元箱$R$にブラックボックスとしてアクセスして，裏切り者の集合$I\subseteq N$とその証拠$\pi$を出力する．
+  \item[$\mathsf{Trace}$：] $\mathsf{Trace}^R(\mathsf{tk}^{(e)},1^{1/\delta})\to(I,\pi)$は腐敗した参加者を追跡する機能である（図~\ref{fig:ptss}の\ajMaru{4}）．
+        現エポックの追跡鍵$\mathsf{tk}^{(e)}$と誤差パラメータ$\delta$を入力とし，復元箱$R$にブラックボックスとしてアクセスして，腐敗した参加者の集合$I\subseteq N$とその証拠$\pi$を出力する．
   \item[$\mathsf{Verify}$：] $\mathsf{Verify}(\mathsf{vk}^{(e)},I,\pi)\to\{0,1\}$は証拠を検証する機能である（図~\ref{fig:ptss}の\ajMaru{5}）．
-        現エポックの検証鍵$\mathsf{vk}^{(e)}$，裏切り者とされた集合$I$，証拠$\pi$を入力とし，$\pi$が$I$の裏切りを示す証拠として正しければ$1$を，そうでなければ$0$を出力する．
+        現エポックの検証鍵$\mathsf{vk}^{(e)}$，腐敗したとされた参加者の集合$I$，証拠$\pi$を入力とし，$\pi$が$I$の腐敗を示す証拠として正しければ$1$を，そうでなければ$0$を出力する．
 \end{description}
 $\mathsf{Share}$，$\mathsf{Rec}$，$\mathsf{Trace}$，$\mathsf{Verify}$は，BPR24の入出力にエポックの添字を加えたものである．
 
 BPR24にならい，$\mathsf{Share}$は1回の実行で1人分のシェアを生成する．
 全員のシェアが同じ秘密の正しいシェアとなるよう，各実行には共通の相関文字列$\rho$を与える．
-\ref{sec:background}節の方式では，$\rho$は$g(0)=s$を満たす次数$t-1$の多項式$g$の定数項以外の$t-1$個の係数を表すビット列であり，評価点$x_i$は各実行で独立に選ばれる．
+\ref{sec:background}章の方式では，$\rho$は$g(0)=s$を満たす次数$t-1$の多項式$g$の定数項以外の$t-1$個の係数を表すビット列であり，評価点$x_i$は各実行で独立に選ばれる．
 $\mathsf{Refresh}$の出力は$\mathsf{Share}$の出力と同じ形をもち，同じ$\mathsf{Rec}$で復元できる．
 $\mathsf{Trace}$と$\mathsf{Verify}$は常に現エポックの鍵だけを用い，異なるエポックのシェアや鍵を組み合わせた場合は考えない．
 

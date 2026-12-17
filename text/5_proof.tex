@@ -1,81 +1,134 @@
 \section{安全性証明}
 \label{sec:analysis}
+本章では，第4章の定理1について証明の概略を与える．定理1の各要件を補題1〜4として示す．
 
-本章では，\ref{sec:construction}章の定理~\ref{thm:main}について証明の概略を与える．
-定理~\ref{thm:main}の各要件を補題~\ref{lem:correctness}〜\ref{lem:ni}として示す．
+\paragraph{仮定．}
+本章では，秘密計算の実現について次を仮定する．
 
-\paragraph{準備}
-証明では次の3点を用いる．
+\begin{assumption}[秘密計算の実現]
+\label{asm:mpc}
+2.3節の$\mathcal{F}_{\mathsf{MPC}}$は，同節で挙げた構成により，高々$d$人の参加者の受動的かつ適応的な腐敗に対して統計的に安全に実現されているものとする．
+\end{assumption}
 
-(i) \ref{sec:mpc}節で述べた$\mathcal{F}_{\mathsf{MPC}}$の実現は，高々$d$人のsemi-honestな参加者の結託に対して統計的に安全である．
-したがって逐次合成により，$\mathcal{F}_{\mathsf{MPC}}$を用いたhybridモデルで議論すれば十分である．
-このモデルでは，エポック境界で腐敗した参加者が\sys{}の実行中に得る値は，自身の更新前後のシェアのみである．
-
-(ii) 新しい多項式の係数$c_\ell$は$\mathsf{Rand}$により，新しい評価点$x'_j$は各$P_j$により，いずれも一様かつ独立に選ばれる．
-したがって，\sys{}の出力するシェアと鍵は，同じ秘密$s$に対して新たに$\mathsf{Share}$を実行した出力と同じ分布に従い，前のエポックとは$s$以外の値を共有しない．
-
-(iii) いずれかのエポックで評価点に$0$または重複が生じる事象を$\mathsf{Bad}$とする．
-各エポックで$\mathsf{Bad}$が生じる確率は高々$\bigl(\binom{n}{2}+n\bigr)/p$であり，\ref{sec:time}節の仮定よりエポック数は$\lambda$の多項式で抑えられるので，$\Pr[\mathsf{Bad}]\leq\mathsf{negl}(\lambda)$である．
+仮定1と逐次合成により，以下では$\mathcal{F}_{\mathsf{MPC}}$を理想機能として用いるhybridモデルで議論する．このモデルでは，エポック境界で腐敗した参加者が\sys{}の実行中に得る値は，自身の更新前後のシェアのみである．
 
 \begin{lemma}
-\label{lem:correctness}
-\sys{}を用いたPTSSは正当性\textup{（定義~\ref{def:correctness}）}をもつ．
+\label{lem:correct}
+\sys{}を用いたPTSSは正当性（定義1）をもつ．
 \end{lemma}
 
-\paragraph{補題~\ref{lem:correctness}の証明の概略}
-$\mathsf{Bad}$が生じないとき，各エポック$e$のシェアが$g^{(e)}(0)=s$を満たす次数$t-1$以下の多項式上にあり，評価点が$0$でなく互いに異なることを，エポックについての帰納法で示す．
-これが成り立てば，$\mathsf{Rec}$はラグランジュ補間により$s$を出力する．
-帰納段階では，$\mathcal{F}_{\mathsf{MPC}}$の定義により\ref{sec:protocol}節の手順4の$[s]$は$s$を保持し，手順5，6より新しいシェアも同じ性質をもつ．
-したがって，$\mathsf{Rec}$が$s$を出力しない確率は高々$\Pr[\mathsf{Bad}]$であり，これは$\mathsf{negl}(\lambda)$以下である．
-\qedbox
+\paragraph{補題1の証明の概略．}
+いずれかのエポックで評価点に$0$または重複が生じる事象を$\mathsf{Bad}$とする．$\mathsf{Bad}$が生じないとき，各エポック$e$のシェアが$g^{(e)}(0)=s$を満たす次数$t-1$以下の多項式上にあり，評価点が$0$でなく互いに異なることを，エポックについての帰納法で示す．これが成り立てば，$\mathsf{Rec}$はラグランジュ補間により$s$を出力する．帰納段階では，$\mathcal{F}_{\mathsf{MPC}}$の定義と式(1)により4.2節の手順4の$[s]$は$s$を保持し，手順5，6より新しいシェアも同じ性質をもつ．したがって，$\mathsf{Rec}$が$s$を出力しない確率は高々$\Pr[\mathsf{Bad}]$である．各エポックで$\mathsf{Bad}$が生じる確率は高々$\bigl(\binom{n}{2}+n\bigr)/p$であり，3.1.1節の仮定よりエポック数は$\lambda$の多項式で抑えられるので，$\Pr[\mathsf{Bad}]\le\mathsf{negl}(\lambda)$である．\hfill$\Box$
 
 \begin{lemma}
 \label{lem:secrecy}
-\sys{}を用いたPTSSは秘匿性\textup{（定義~\ref{def:secrecy}）}と追跡者秘匿性\textup{（定義~\ref{def:tracer-secrecy}）}をもつ．
+\sys{}を用いたPTSSは秘匿性（定義2）と追跡者秘匿性（定義3）をもつ．
 \end{lemma}
 
-\paragraph{補題~\ref{lem:secrecy}の証明の概略}
-(i)と$B^{(e)}\subseteq C^{(e)}\cap C^{(e+1)}$より，$\mathsf{View}_{\mathcal{A}}$は，各エポック$e\leq e^*$で腐敗させた高々$t-1$人のエポック$e$のシェアから定まる．
-(ii)より各エポックのシェアは$s$を新たな多項式と評価点で分散し直したものであり，$\mathsf{Bad}$が生じない限り，$t-1$個以下のシェアは評価点を固定しても$s$と独立に一様に分布する．
-各エポックの乱数は独立なので，$\mathcal{A}$が腐敗させる参加者を適応的に選んでも，$\mathsf{View}_{\mathcal{A}}$は$s$と独立である．
-よって，$s_0$と$s_1$に対する$\mathsf{View}_{\mathcal{A}}$の分布の統計的距離は，$\Pr[\mathsf{Bad}]$と(i)の実現の誤差の和で抑えられ，$\mathsf{negl}(\lambda)$以下である．
-統計的距離が$\mathsf{negl}(\lambda)$以下であるから，任意のPPT敵対者が$b$を当てる確率も$1/2+\mathsf{negl}(\lambda)$以下である．
-追跡鍵は評価点のみから定まり，上の議論は評価点を固定しても成り立つので，追跡鍵を加えても同じ結論が成り立つ．
-\qedbox
+\paragraph{補題2の証明の概略．}
+仮定1と$B^{(e)}\subseteq C^{(e)}\cap C^{(e+1)}$より，$\mathsf{View}_{\mathcal{A}}$は，各エポック$e\le e^*$で腐敗させた高々$t-1$人のエポック$e$のシェアから定まる．4.2節の手順1，5より新しい評価点$x'_j$と新しい多項式の係数$c_\ell$はいずれも一様かつ独立に選ばれるので，各エポックのシェアは$s$を新たな多項式と評価点で分散し直したものであり，前のエポックとは$s$以外の値を共有しない．補題1の証明で定めた$\mathsf{Bad}$が生じない限り，$t-1$個以下のシェアは評価点を固定しても$s$と独立に一様に分布する．各エポックの乱数は独立なので，$\mathcal{A}$が腐敗させる参加者を適応的に選んでも，$\mathsf{View}_{\mathcal{A}}$は$s$と独立である．よって，$s_0$と$s_1$に対する$\mathsf{View}_{\mathcal{A}}$の分布の統計的距離は，$\Pr[\mathsf{Bad}]$と仮定1の実現の誤差の和で抑えられ，$\mathsf{negl}(\lambda)$以下である．統計的距離が$\mathsf{negl}(\lambda)$以下であるから，任意のPPT敵対者が$b$を当てる確率も$1/2+\mathsf{negl}(\lambda)$以下である．追跡鍵は評価点のみから定まり，上の議論は評価点を固定しても成り立つので，追跡鍵を加えても同じ結論が成り立つ．\hfill$\Box$
 
 \begin{lemma}
 \label{lem:trace}
-\sys{}を用いたPTSSは追跡可能性\textup{（定義~\ref{def:trace}）}をもつ．
+\sys{}を用いたPTSSは追跡可能性（定義5）をもつ．
 \end{lemma}
 
-\paragraph{補題~\ref{lem:trace}の証明の概略}
-追跡可能性を破るPPT敵対者$\mathcal{A}$を用いて，BPR24のuniversal traceabilityの実験における敵対者$\mathcal{B}$を構成する．
-$\mathcal{A}$はエポック$e^*-1$と$e^*$の間のエポック境界が始まる前に$C^{(e^*)}$を選択するので，$\mathcal{B}$はこの時点で$I:=C^{(e^*)}$を挑戦者に送り，$I$のシェアを受け取る．
-$\mathcal{B}$は，受け取った$I$のシェアを，エポック$e^*$における$I$のシェアとして$\mathcal{A}$に与える．
-(ii)より，これはエポック$e^*$の実際のシェアと同じ分布に従う．
-エポック$e^*$より前のシェアは，補題~\ref{lem:secrecy}の議論より$e^*$のシェアと独立であり，$\mathcal{B}$は任意の秘密を用いて自ら模倣できる．
-エポック$e^*-1$と$e^*$の間のエポック境界で得られる値は，(i)より腐敗した参加者の更新前後のシェアから定まり，$B^{(e^*-1)}\subseteq C^{(e^*)}=I$であるから，必要なエポック$e^*$のシェアは$\mathcal{B}$の手元にある．
-$\mathcal{B}$は$\mathcal{A}$が作った$R$をそのまま出力するので，$\mathcal{A}$と$\mathcal{B}$が追跡を逃れる確率の差は$\mathsf{negl}(\lambda)$以下であり，BPR24の方式の追跡可能性~\cite[Thm.~3.3]{BPR24}より，後者は$1/p+\mathsf{negl}(\lambda)$以下である．
+\paragraph{補題3の証明の概略．}
+本補題は，BPR24の方式の追跡可能性に帰着して示す．すなわち，追跡可能性を破るPPT敵対者$\mathcal{A}$を内部で動かし，BPR24のuniversal traceabilityの実験において追跡を逃れる有効な復元箱を出力するPPT敵対者$\mathcal{B}$を構成する．$\mathcal{A}$はエポック$e^*-1$と$e^*$の間のエポック境界が始まる前に$C^{(e^*)}$を選択するので，$\mathcal{B}$はこの時点で$I:=C^{(e^*)}$を挑戦者に送り，$I$のシェアを受け取る．$\mathcal{B}$は，受け取った$I$のシェアを，エポック$e^*$における$I$のシェアとして$\mathcal{A}$に与える．4.2節の手順1，5より，エポック$e^*$のシェアは一様かつ独立に選ばれた評価点と係数で$s$を分散し直したものであるから，これはエポック$e^*$の実際のシェアと同じ分布に従う．エポック$e^*$より前のシェアは，補題2の議論より$e^*$のシェアと独立であり，$\mathcal{B}$は任意の秘密を用いて自ら模倣できる．エポック$e^*-1$と$e^*$の間のエポック境界で得られる値は，仮定1より腐敗した参加者の更新前後のシェアから定まり，$B^{(e^*-1)}\subseteq C^{(e^*)}=I$であるから，必要なエポック$e^*$のシェアは$\mathcal{B}$の手元にある．$\mathcal{B}$は$\mathcal{A}$が作った$R$をそのまま出力するので，$\mathcal{A}$と$\mathcal{B}$が追跡を逃れる確率の差は$\mathsf{negl}(\lambda)$以下であり，BPR24における追跡可能性に関する定理（Thm.~3.3）より，後者は$1/p+\mathsf{negl}(\lambda)$以下である．
 
-なお，(ii)よりエポック$e^*$で腐敗していない参加者の評価点は$\mathsf{View}_{\mathcal{A}}$と独立に一様に分布する．
-そのため，正直な参加者の実際のシェアに対して正しく復元する復元箱は，$\mathsf{Share}$で新たに生成したシェアに対しても同じ確率で正しく復元し，有効となって追跡される．
-\qedbox
+なお，上と同様に，エポック$e^*$で腐敗していない参加者の評価点は一様かつ独立に選ばれるので，$\mathsf{View}_{\mathcal{A}}$と独立に一様に分布する．そのため，正直な参加者の実際のシェアに対して正しく復元する復元箱は，$\mathsf{Share}$で新たに生成したシェアに対しても同じ確率で正しく復元し，有効となって追跡される．\hfill$\Box$
 
 \begin{lemma}
-\label{lem:ni}
-$F$が一方向性関数であるとき，\sys{}を用いたPTSSは非帰責性\textup{（定義~\ref{def:ni}）}をもつ．
+\label{lem:nonimp}
+$F$が一方向性関数であるとき，\sys{}を用いたPTSSは非帰責性（定義6）をもつ．
 \end{lemma}
 
-\paragraph{補題~\ref{lem:ni}の証明の概略}
-非帰責性を破るPPT敵対者$\mathcal{A}$を用いて，一様な$x\in\mathbb{F}_p$に対する$y=F(x)$から$y$の逆像を求める$\mathcal{B}$を構成する．
-$\mathcal{B}$は，エポック$e^*$における$P_{i^*}$の評価点を$x$とみなし，そのエポックの追跡鍵と検証鍵の第$i^*$成分を$y$とする．
-秘密を含むそれ以外の値は，すべて$\mathcal{B}$が自ら選ぶ．
-$P_{i^*}$はエポック$e^*$で腐敗しないので，$B^{(e^*-1)}\subseteq C^{(e^*)}$より直前のエポック境界でも腐敗しない．
-また，そのエポック境界で腐敗するのは高々$d$人であるから，(i)より$\mathcal{B}$は$x$を知らずに$\mathcal{A}$への入力を作れる．
-$\mathcal{A}$が$i^*\in I^*$かつ$\mathsf{Verify}(\mathsf{vk}^{(e^*)},I^*,\pi)=1$を満たす$(I^*,\pi)$を出力すれば，$\pi$は$F(w)=y$を満たす$w$を含む．
-よって，$F$の一方向性より$\mathcal{A}$の成功確率は$\mathsf{negl}(\lambda)$以下である．
-\qedbox
+\paragraph{補題4の証明の概略．}
+非帰責性を破るPPT敵対者$\mathcal{A}$を用いて，一様な$x\in\mathbb{F}_p$に対する$y=F(x)$から$y$の逆像を求める$\mathcal{B}$を構成する．$\mathcal{B}$は，エポック$e^*$における$P_{i^*}$の評価点を$x$とみなし，そのエポックの追跡鍵と検証鍵の第$i^*$成分を$y$とする．秘密を含むそれ以外の値は，すべて$\mathcal{B}$が自ら選ぶ．$P_{i^*}$はエポック$e^*$で腐敗しないので，$B^{(e^*-1)}\subseteq C^{(e^*)}$より直前のエポック境界でも腐敗しない．また，そのエポック境界で腐敗するのは高々$d$人であるから，仮定1より$\mathcal{B}$は$x$を知らずに$\mathcal{A}$への入力を作れる．$\mathcal{A}$が$i^*\in I^*$かつ$\mathsf{Verify}(\mathsf{vk}^{(e^*)},I^*,\pi)=1$を満たす$(I^*,\pi)$を出力すれば，$\pi$は$F(w)=y$を満たす$w$を含むので，$\mathcal{B}$はこの$w$を出力する．よって，$F$の一方向性より$\mathcal{A}$の成功確率は$\mathsf{negl}(\lambda)$以下である．\hfill$\Box$
 
-\paragraph{定理~\ref{thm:main}の証明}
-補題~\ref{lem:correctness}〜\ref{lem:ni}より，定理~\ref{thm:main}が成り立つ．
-\qedbox
+\paragraph{定理1の証明．}
+補題1〜4より，定理1が成り立つ．\hfill$\Box$
+
+
+% \section{安全性証明}
+% \label{sec:analysis}
+
+% 本章では，第\ref{sec:construction}章の定理~\ref{thm:main}について証明の概略を与える．
+% 定理~\ref{thm:main}の各要件を補題~\ref{lem:correctness}〜\ref{lem:ni}として示す．
+
+% \paragraph{準備}
+% 証明では次の3点を用いる．
+
+% (i) \ref{sec:mpc}節で述べた$\mathcal{F}_{\mathsf{MPC}}$の実現は，高々$d$人のsemi-honestな参加者の結託に対して統計的に安全である．
+% したがって逐次合成により，$\mathcal{F}_{\mathsf{MPC}}$を用いたhybridモデルで議論すれば十分である．
+% このモデルでは，エポック境界で腐敗した参加者が\sys{}の実行中に得る値は，自身の更新前後のシェアのみである．
+
+% (ii) 新しい多項式の係数$c_\ell$は$\mathsf{Rand}$により，新しい評価点$x'_j$は各$P_j$により，いずれも一様かつ独立に選ばれる．
+% したがって，\sys{}の出力するシェアと鍵は，同じ秘密$s$に対して新たに$\mathsf{Share}$を実行した出力と同じ分布に従い，前のエポックとは$s$以外の値を共有しない．
+
+% (iii) いずれかのエポックで評価点に$0$または重複が生じる事象を$\mathsf{Bad}$とする．
+% 各エポックで$\mathsf{Bad}$が生じる確率は高々$\bigl(\binom{n}{2}+n\bigr)/p$であり，\ref{sec:time}節の仮定よりエポック数は$\lambda$の多項式で抑えられるので，$\Pr[\mathsf{Bad}]\leq\mathsf{negl}(\lambda)$である．
+
+% \begin{lemma}
+% \label{lem:correctness}
+% \sys{}を用いたPTSSは正当性\textup{（定義~\ref{def:correctness}）}をもつ．
+% \end{lemma}
+
+% \paragraph{補題~\ref{lem:correctness}の証明の概略}
+% $\mathsf{Bad}$が生じないとき，各エポック$e$のシェアが$g^{(e)}(0)=s$を満たす次数$t-1$以下の多項式上にあり，評価点が$0$でなく互いに異なることを，エポックについての帰納法で示す．
+% これが成り立てば，$\mathsf{Rec}$はラグランジュ補間により$s$を出力する．
+% 帰納段階では，$\mathcal{F}_{\mathsf{MPC}}$の定義により\ref{sec:protocol}節の手順4の$[s]$は$s$を保持し，手順5，6より新しいシェアも同じ性質をもつ．
+% したがって，$\mathsf{Rec}$が$s$を出力しない確率は高々$\Pr[\mathsf{Bad}]$であり，これは$\mathsf{negl}(\lambda)$以下である．
+% \qedbox
+
+% \begin{lemma}
+% \label{lem:secrecy}
+% \sys{}を用いたPTSSは秘匿性\textup{（定義~\ref{def:secrecy}）}と追跡者秘匿性\textup{（定義~\ref{def:tracer-secrecy}）}をもつ．
+% \end{lemma}
+
+% \paragraph{補題~\ref{lem:secrecy}の証明の概略}
+% (i)と$B^{(e)}\subseteq C^{(e)}\cap C^{(e+1)}$より，$\mathsf{View}_{\mathcal{A}}$は，各エポック$e\leq e^*$で腐敗させた高々$t-1$人のエポック$e$のシェアから定まる．
+% (ii)より各エポックのシェアは$s$を新たな多項式と評価点で分散し直したものであり，$\mathsf{Bad}$が生じない限り，$t-1$個以下のシェアは評価点を固定しても$s$と独立に一様に分布する．
+% 各エポックの乱数は独立なので，$\mathcal{A}$が腐敗させる参加者を適応的に選んでも，$\mathsf{View}_{\mathcal{A}}$は$s$と独立である．
+% よって，$s_0$と$s_1$に対する$\mathsf{View}_{\mathcal{A}}$の分布の統計的距離は，$\Pr[\mathsf{Bad}]$と(i)の実現の誤差の和で抑えられ，$\mathsf{negl}(\lambda)$以下である．
+% 統計的距離が$\mathsf{negl}(\lambda)$以下であるから，任意のPPT敵対者が$b$を当てる確率も$1/2+\mathsf{negl}(\lambda)$以下である．
+% 追跡鍵は評価点のみから定まり，上の議論は評価点を固定しても成り立つので，追跡鍵を加えても同じ結論が成り立つ．
+% \qedbox
+
+% \begin{lemma}
+% \label{lem:trace}
+% \sys{}を用いたPTSSは追跡可能性\textup{（定義~\ref{def:trace}）}をもつ．
+% \end{lemma}
+
+% \paragraph{補題~\ref{lem:trace}の証明の概略}
+% 本補題は，BPR24の方式の追跡可能性に帰着して示す．
+% すなわち，追跡可能性を破るPPT敵対者$\mathcal{A}$を内部で動かし，BPR24のuniversal traceabilityの実験において追跡を逃れる有効な復元箱を出力するPPT敵対者$\mathcal{B}$を構成する．
+% $\mathcal{A}$はエポック$e^*-1$と$e^*$の間のエポック境界が始まる前に$C^{(e^*)}$を選択するので，$\mathcal{B}$はこの時点で$I:=C^{(e^*)}$を挑戦者に送り，$I$のシェアを受け取る．
+% $\mathcal{B}$は，受け取った$I$のシェアを，エポック$e^*$における$I$のシェアとして$\mathcal{A}$に与える．
+% (ii)より，これはエポック$e^*$の実際のシェアと同じ分布に従う．
+% エポック$e^*$より前のシェアは，補題~\ref{lem:secrecy}の議論より$e^*$のシェアと独立であり，$\mathcal{B}$は任意の秘密を用いて自ら模倣できる．
+% エポック$e^*-1$と$e^*$の間のエポック境界で得られる値は，(i)より腐敗した参加者の更新前後のシェアから定まり，$B^{(e^*-1)}\subseteq C^{(e^*)}=I$であるから，必要なエポック$e^*$のシェアは$\mathcal{B}$の手元にある．
+% $\mathcal{B}$は$\mathcal{A}$が作った$R$をそのまま出力するので，$\mathcal{A}$と$\mathcal{B}$が追跡を逃れる確率の差は$\mathsf{negl}(\lambda)$以下であり，BPR24における追跡可能性に関する定理（Thm.~3.3）より，後者は$1/p+\mathsf{negl}(\lambda)$以下である．
+
+% なお，(ii)よりエポック$e^*$で腐敗していない参加者の評価点は$\mathsf{View}_{\mathcal{A}}$と独立に一様に分布する．
+% そのため，正直な参加者の実際のシェアに対して正しく復元する復元箱は，$\mathsf{Share}$で新たに生成したシェアに対しても同じ確率で正しく復元し，有効となって追跡される．
+% \qedbox
+
+% \begin{lemma}
+% \label{lem:ni}
+% $F$が一方向性関数であるとき，\sys{}を用いたPTSSは非帰責性\textup{（定義~\ref{def:ni}）}をもつ．
+% \end{lemma}
+
+% \paragraph{補題~\ref{lem:ni}の証明の概略}
+% 非帰責性を破るPPT敵対者$\mathcal{A}$を用いて，一様な$x\in\mathbb{F}_p$に対する$y=F(x)$から$y$の逆像を求める$\mathcal{B}$を構成する．
+% $\mathcal{B}$は，エポック$e^*$における$P_{i^*}$の評価点を$x$とみなし，そのエポックの追跡鍵と検証鍵の第$i^*$成分を$y$とする．
+% 秘密を含むそれ以外の値は，すべて$\mathcal{B}$が自ら選ぶ．
+% $P_{i^*}$はエポック$e^*$で腐敗しないので，$B^{(e^*-1)}\subseteq C^{(e^*)}$より直前のエポック境界でも腐敗しない．
+% また，そのエポック境界で腐敗するのは高々$d$人であるから，(i)より$\mathcal{B}$は$x$を知らずに$\mathcal{A}$への入力を作れる．
+% $\mathcal{A}$が$i^*\in I^*$かつ$\mathsf{Verify}(\mathsf{vk}^{(e^*)},I^*,\pi)=1$を満たす$(I^*,\pi)$を出力すれば，$\pi$は$F(w)=y$を満たす$w$を含む．
+% よって，$F$の一方向性より$\mathcal{A}$の成功確率は$\mathsf{negl}(\lambda)$以下である．
+% \qedbox
+
+% \paragraph{定理~\ref{thm:main}の証明}
+% 補題~\ref{lem:correctness}〜\ref{lem:ni}より，定理~\ref{thm:main}が成り立つ．
+% \qedbox

@@ -16,9 +16,10 @@ PTSSはこれを，シェアを更新するRefreshの機能をTSSに新たに組
 % PTSSは，TSSの追跡と検証の仕組みを保ったまま，mobile adversaryのもとでも秘密を守ることを目指す．
 % PTSSの全体像を図~\ref{fig:ptss}に示す．
 
-\begin{figure}[t]
+\begin{figure}[!b]
+  \vspace{18pt}  % 図を少し下げるための上の余白
   \centering
-  \includegraphics[width=\linewidth]{PTSS.pdf}
+  \includegraphics[width=\linewidth,trim=0 24 0 0,clip]{PTSS_final.pdf}  % 図の上下の白い余白を切り詰める
   \caption{PTSSの機能（$n=4$，$t=3$）．
   \protect\ajMaru{1}$\mathsf{Share}$によるシェアと鍵の配布，\protect\ajMaru{2}$\mathsf{Refresh}$によるシェアと鍵の更新，\protect\ajMaru{3}$\mathsf{Rec}$による復元，\protect\ajMaru{4}復元箱$R$からの$\mathsf{Trace}$，\protect\ajMaru{5}$\mathsf{Verify}$による検証．
   黒塗りは敵対者と腐敗した参加者を表し，実線は値の受け渡しを，点線は$\mathsf{Rec}$による復元を表す．}%要確認：線の使い分けを図側で直したら凡例を合わせる
@@ -45,16 +46,17 @@ PTSSはこれを，シェアを更新するRefreshの機能をTSSに新たに組
 本研究では，PPT敵対者$\mathcal{A}$を考える．
 TSSにおける裏切り者は$\mathcal{A}$により腐敗した参加者として，また漏えいしたシェアから復元箱$R$を構成する主体は$\mathcal{A}$自身として，モデル化する．
 ここで腐敗とは，$\mathcal{A}$が参加者の内部状態をすべて取得することであり，腐敗していない参加者を正直な参加者とよぶ．
-$\mathcal{A}$は各エポック$e$において，それまでに得た情報に基づいて，腐敗させる参加者の集合$C^{(e)} \subseteq N$を適応的に選択する．
-ただし，$C^{(e+1)}$は，エポック$e$とエポック$e+1$の間のエポック境界が始まる前に選択する．
 腐敗した参加者はsemi-honestとする．
 すなわち，腐敗した参加者はプロトコルに従うが，$\mathcal{A}$は腐敗によって得た値を用いて任意の計算を行うことができる．
+
+$\mathcal{A}$は各エポック$e$において，それまでに得た情報に基づいて，腐敗させる参加者の集合$C^{(e)} \subseteq N$を適応的に選択する．
+ただし，$C^{(e+1)}$は，エポック$e$とエポック$e+1$の間のエポック境界が始まる前に選択する．
 腐敗から回復した参加者は再び正直な参加者として振る舞うが，$\mathcal{A}$が腐敗期間中に取得した情報は失われない．
 
 エポック$e$とエポック$e+1$の間のエポック境界で腐敗した参加者の集合を$B^{(e)} \subseteq N$とする．
 これらの参加者は更新前後のシェアを同時に保持しうるため，エポック$e$と$e+1$の双方において腐敗しているとみなす．
 すなわち，$B^{(e)} \subseteq C^{(e)} \cap C^{(e+1)}$かつ$|B^{(e)}| \le d$とする．
-ここで$d$は\ref{sec:construction}章で定める$\mathsf{Refresh}$のパラメータである．
+ここで$d$は第\ref{sec:construction}章で定める$\mathsf{Refresh}$のパラメータである．
 
 ディーラーと検証者は常に正直であり，$\mathcal{A}$に腐敗させられることはない．
 追跡者と検証者は，それぞれ追跡鍵と検証鍵を公開せずに保持する．
@@ -224,7 +226,7 @@ $\mathsf{Share}$，$\mathsf{Rec}$，$\mathsf{Trace}$，$\mathsf{Verify}$は，BP
 
 BPR24にならい，$\mathsf{Share}$は1回の実行で1人分のシェアを生成する．
 全員のシェアが同じ秘密の正しいシェアとなるよう，各実行には共通の相関文字列$\rho$を与える．
-\ref{sec:background}章の方式では，$\rho$は$g(0)=s$を満たす次数$t-1$の多項式$g$の定数項以外の$t-1$個の係数を表すビット列であり，評価点$x_i$は各実行で独立に選ばれる．
+第\ref{sec:background}章の方式では，$\rho$は$g(0)=s$を満たす次数$t-1$の多項式$g$の定数項以外の$t-1$個の係数を表すビット列であり，評価点$x_i$は各実行で独立に選ばれる．
 $\mathsf{Refresh}$の出力は$\mathsf{Share}$の出力と同じ形をもち，同じ$\mathsf{Rec}$で復元できる．
 $\mathsf{Trace}$と$\mathsf{Verify}$は常に現エポックの鍵だけを用い，異なるエポックのシェアや鍵を組み合わせた場合は考えない．
 
@@ -235,7 +237,7 @@ PTSSのセキュリティ定義として，正当性と安全性を与える．
 
 \begin{definition}[正当性]
 \label{def:correctness}
-任意のエポック$e$と，エポック$e$の任意の$t$個のシェアについて，$\mathsf{Rec}$が秘密$s$を出力する確率が$1-\mathsf{negl}(\lambda)$以上であるとき，PTSSは正当性をもつという\textup{（BPR24のDef.~2.1の拡張）}．
+任意のエポック$e$と，エポック$e$の任意の$t$個のシェアについて，$\mathsf{Rec}$が秘密$s$を出力しない確率が$\mathsf{negl}(\lambda)$以下であるとき，PTSSは正当性をもつという（BPR24のDef.~2.1の拡張）．
 \end{definition}
 
 安全性を定義するにあたり，$\mathcal{A}$が攻撃の対象として選ぶエポックを$e^*$とする．
